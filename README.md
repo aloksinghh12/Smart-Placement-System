@@ -145,38 +145,6 @@ npm run dev
 2. Whitelist the deployment server IP or allow access from all networks.
 3. Paste the Atlas connection string into `MONGO_URI`.
 
-## Viva Questions with Answers
-
-1. **What is the main purpose of this project?**
-   It digitizes the placement process for students and administrators.
-
-2. **Why did you use JWT?**
-   JWT allows secure stateless authentication for protected routes.
-
-3. **How are passwords stored?**
-   Passwords are hashed with bcrypt before saving in MongoDB.
-
-4. **Why did you choose MongoDB?**
-   The data model is flexible and suited for student profiles, jobs, and applications.
-
-5. **How does resume upload work?**
-   Multer handles file uploads and stores the resume in the backend uploads folder.
-
-6. **How is access control implemented?**
-   Middleware checks both JWT authentication and user role.
-
-7. **What does the admin dashboard show?**
-   It shows totals, application analytics, company management, job posting forms, and student data.
-
-8. **How is job search handled?**
-   Jobs can be filtered by search text, skill, and location.
-
-9. **How is application status tracked?**
-   Each application record stores a status such as Pending, Interview, or Selected.
-
-10. **What makes this project final-year worthy?**
-    It combines authentication, CRUD, file handling, dashboards, analytics, and role-based access in one end-to-end system.
-
 ## Notes
 
 - Admin accounts should be inserted manually in MongoDB or seeded separately.
