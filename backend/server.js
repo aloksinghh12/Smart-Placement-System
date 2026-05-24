@@ -1,0 +1,119 @@
+const express=require("express")
+const path=require("path")
+const dotenv=require("dotenv")
+const cors=require("cors")
+const cookieParser=require("cookie-parser")
+const compression=require("compression")
+const helmet=require("helmet")
+const mongoSanitize=require("express-mongo-sanitize")
+const hpp=require("hpp")
+const xss=require("xss-clean")
+const bcrypt=require("bcrypt")
+const { apiLimiter } = require('./middleware/rateLimitMiddleware')
+
+dotenv.config({path:path.join(__dirname,".env")})
+
+const connectDB=require("./config/db")
+const User=require("./models/User")
+
+if(!process.env.MONGO_URI){
+throw new Error("MONGO_URI is not defined in backend/.env")
+}
+
+const ensureDefaultAdmin=async()=>{
+const email=(process.env.DEFAULT_ADMIN_EMAIL||"admin@gmail.com").toLowerCase()
+const password=process.env.DEFAULT_ADMIN_PASSWORD||"admin123"
+
+const existing=await User.findOne({email}).select('+password +refreshTokenHash')
+if(existing){
+if(existing.role!=="admin"){
+existing.role="admin"
+}
+if(!existing.password){
+existing.password=await bcrypt.hash(password,12)
+}
+await existing.save()
+return
+}
+
+await User.create({
+name:"Placement Admin",
+email,
+password:await bcrypt.hash(password,12),
+role:"admin"
+})
+}
+
+const app=express()
+
+app.disable("x-powered-by")
+app.set("trust proxy",1)
+
+const allowedOrigins=[process.env.FRONTEND_URL||"http://localhost:5173","http://127.0.0.1:5173"]
+
+app.use(helmet())
+app.use(compression())
+app.use(cookieParser())
+app.use(express.json({limit:"10kb"}))
+app.use(express.urlencoded({extended:true,limit:"10kb"}))
+app.use(mongoSanitize())
+app.use(hpp())
+app.use(xss())
+app.use(cors({
+origin:(origin,cb)=>{
+if(!origin||allowedOrigins.includes(origin)){
+return cb(null,true)
+}
+return cb(new Error("Not allowed by CORS"))
+},
+credentials:true,
+methods:["GET","POST","PUT","PATCH","DELETE","OPTIONS"],
+allowedHeaders:["Content-Type","Authorization"]
+}))
+app.use('/api', apiLimiter)
+app.use("/uploads",express.static(path.join(__dirname,"uploads")))
+
+app.get("/api",(req,res)=>{
+res.json({message:"Smart Placement Management System API is running"})
+})
+
+app.use("/api/auth",require("./routes/authRoutes"))
+app.use("/api/student",require("./routes/studentRoutes"))
+app.use("/api/user",require("./routes/userRoutes"))
+app.use("/api/resume",require("./routes/resumeRoutes"))
+app.use("/api/jobs",require("./routes/jobRoutes"))
+app.use("/api/drives",require("./routes/driveRoutes"))
+app.use("/api/announcements",require("./routes/announcementRoutes"))
+app.use("/api/interview",require("./routes/interviewRoutes"))
+app.use("/api/mentors",require("./routes/mentorRoutes"))
+app.use("/api/feedback",require("./routes/feedbackRoutes"))
+app.use("/api/chat",require("./routes/chatRoutes"))
+app.use("/api/leaderboard",require("./routes/leaderboardRoutes"))
+app.use("/api/admin",require("./routes/adminRoutes"))
+
+app.use((req,res)=>{
+res.status(404).json({message:"Route not found"})
+})
+
+app.use((err,req,res,next)=>{
+console.error("Unhandled error:",err.message)
+const status=err.status||err.statusCode||500
+const message=process.env.NODE_ENV==="production"&&status===500?"Internal server error":err.message
+res.status(status).json({message})
+})
+
+const PORT=process.env.PORT||5000
+
+const startServer=async()=>{
+await connectDB(process.env.MONGO_URI)
+await ensureDefaultAdmin()
+
+app.listen(PORT,()=>{
+console.log(`Server running on port ${PORT}`)
+})
+}
+
+startServer().catch((error)=>{
+console.error("Unable to start server:",error.message)
+process.exit(1)
+})

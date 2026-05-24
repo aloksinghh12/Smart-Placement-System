@@ -1,0 +1,72 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  font-family: 'Manrope', system-ui, sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+  --brand-primary: #1a365d;
+  --brand-accent: #c09230;
+  --brand-bg: #f8fafc;
+  --brand-card: #ffffff;
+  --brand-text: #0f172a;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--brand-text);
+  background: var(--brand-bg);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: rgba(192, 146, 48, 0.22);
+}
+
+@layer components {
+  .glass-panel {
+    @apply rounded-3xl border border-slate-200 bg-white shadow-lg;
+  }
+
+  .section-title {
+    @apply text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl;
+  }
+
+  .label {
+    @apply text-xs font-semibold uppercase tracking-[0.24em] text-[#1a365d];
+  }
+
+  .input-field {
+    @apply w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#1a365d];
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-2xl bg-[#1a365d] px-5 py-3 font-semibold text-white shadow-md transition hover:opacity-95;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-2xl border border-[#c09230]/30 bg-[#c09230]/10 px-5 py-3 font-semibold text-[#1a365d] transition hover:bg-[#c09230]/20;
+  }
+
+  .chip {
+    @apply rounded-full border border-[#c09230]/30 bg-[#c09230]/10 px-3 py-1 text-xs font-medium text-[#1a365d];
+  }
+
+  .brand-hero {
+    background: linear-gradient(135deg, rgba(26,54,93,0.06), rgba(192,146,48,0.08));
+  }
+}
