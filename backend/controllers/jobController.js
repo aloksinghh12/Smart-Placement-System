@@ -3,6 +3,7 @@ const Student=require("../models/Student")
 const Application=require("../models/Application")
 const User=require("../models/User")
 const { computeMatchScore, computeEligibility, toList } = require("../utils/placementMatcher")
+const { logActivity } = require('../utils/auditLogger')
 
 const getStudentContext=async(req)=>{
 try{
@@ -113,6 +114,16 @@ resumeSnapshot:student.resume||"",
 resume:student.resume||"",
 appliedDate:new Date(),
 matchScore
+})
+
+void logActivity({
+	actorId: req.user.id,
+	actorRole: req.user.role,
+	action: 'job application created',
+	entityType: 'application',
+	entityId: application._id,
+	details: { jobId: req.params.id, status: application.status },
+	req
 })
 
 return res.status(201).json(application)

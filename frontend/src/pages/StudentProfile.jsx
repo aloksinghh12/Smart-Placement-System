@@ -148,26 +148,28 @@ export default function StudentProfile() {
         <section className="flex-1 space-y-6">
           <div className="glass-panel p-6">
             <p className="label">Student profile</p>
-            <h1 className="mt-2 text-3xl font-bold text-slate-900">Create a strong placement profile</h1>
+            <h1 className="mt-2 text-3xl font-bold text-slate-900">Build a strong placement profile</h1>
+            <p className="mt-3 max-w-3xl text-slate-600">Keep your education, resume, and contact details up to date so recruiters see a complete profile.</p>
             {message ? <p className="mt-3 text-sm text-teal-700">{message}</p> : null}
             {error ? <p className="mt-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p> : null}
           </div>
 
           <div className="glass-panel space-y-5 p-6">
+            <h2 className="text-xl font-semibold text-slate-900">Personal details</h2>
             <div className="grid gap-4 md:grid-cols-2">
-              <input className="input-field" placeholder="Full Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              <input className="input-field" placeholder="Full name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
               <input className="input-field" placeholder="Headline" value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} />
-              <input className="input-field" placeholder="Phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+              <input className="input-field" placeholder="Phone number" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
               <input className="input-field" placeholder="College" value={form.college} onChange={(e) => setForm({ ...form, college: e.target.value })} />
               <input className="input-field" placeholder="Branch" value={form.branch} onChange={(e) => setForm({ ...form, branch: e.target.value })} />
               <input className="input-field" placeholder="CGPA" value={form.cgpa || ''} onChange={(e) => setForm({ ...form, cgpa: e.target.value })} />
               <input className="input-field" placeholder="Backlogs" type="number" value={form.backlogs || 0} onChange={(e) => setForm({ ...form, backlogs: e.target.value })} />
-              <input className="input-field" placeholder="LinkedIn" value={form.linkedin} onChange={(e) => setForm({ ...form, linkedin: e.target.value })} />
-              <input className="input-field" placeholder="GitHub" value={form.github} onChange={(e) => setForm({ ...form, github: e.target.value })} />
+              <input className="input-field" placeholder="LinkedIn profile" value={form.linkedin} onChange={(e) => setForm({ ...form, linkedin: e.target.value })} />
+              <input className="input-field" placeholder="GitHub profile" value={form.github} onChange={(e) => setForm({ ...form, github: e.target.value })} />
             </div>
 
             <textarea className="input-field min-h-28" placeholder="About you" value={form.about} onChange={(e) => setForm({ ...form, about: e.target.value })} />
-            <input className="input-field" placeholder="Skills separated by commas" value={form.skills} onChange={(e) => setForm({ ...form, skills: e.target.value })} />
+            <input className="input-field" placeholder="Skills, separated by commas" value={form.skills} onChange={(e) => setForm({ ...form, skills: e.target.value })} />
 
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-4">
@@ -199,7 +201,7 @@ export default function StudentProfile() {
           </div>
 
           <div className="glass-panel space-y-4 p-6">
-            <h2 className="text-xl font-semibold text-slate-900">Resume upload</h2>
+            <h2 className="text-xl font-semibold text-slate-900">Resume</h2>
             <input type="file" className="text-sm text-slate-600" onChange={(event) => setResume(event.target.files?.[0] || null)} />
             <div className="flex flex-wrap gap-3">
               <button type="button" className="btn-primary" onClick={uploadResume}>
@@ -217,14 +219,14 @@ export default function StudentProfile() {
                 <p>Emails: {(parsedResume.emails || []).join(', ') || 'N/A'}</p>
                 <p>Phones: {(parsedResume.phones || []).join(', ') || 'N/A'}</p>
               </div>
-            ) : null}
+            ) : <p className="text-sm text-slate-500">Upload a resume to see parsed insights here.</p>}
           </div>
 
           <div className="glass-panel space-y-4 p-6">
             <h2 className="text-xl font-semibold text-slate-900">Profile image</h2>
             {profilePreview ? <img src={profilePreview} alt="Profile" className="h-24 w-24 rounded-2xl object-cover" /> : null}
             <input type="file" className="text-sm text-slate-600" onChange={(event) => setProfileImage(event.target.files?.[0] || null)} />
-            <button type="button" className="btn-primary" onClick={uploadProfileImage}>
+            <button type="button" className="btn-primary px-4 py-2" onClick={uploadProfileImage}>
               Upload Profile Image
             </button>
           </div>

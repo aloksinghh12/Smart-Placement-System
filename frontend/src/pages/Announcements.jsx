@@ -6,6 +6,7 @@ import Sidebar from '../components/Sidebar'
 export default function Announcements() {
   const [announcements, setAnnouncements] = useState([])
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const loadAnnouncements = async () => {
@@ -14,6 +15,8 @@ export default function Announcements() {
         setAnnouncements(response.data)
       } catch (err) {
         setError(err.response?.data?.message || 'Unable to load announcements')
+      } finally {
+        setLoading(false)
       }
     }
 
@@ -32,13 +35,22 @@ export default function Announcements() {
             {error ? <p className="mt-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p> : null}
           </div>
           <div className="grid gap-4">
-            {announcements.map((item) => (
-              <article key={item._id} className="glass-panel p-6">
-                <p className="label">Announcement</p>
-                <h2 className="mt-2 text-2xl font-semibold text-slate-900">{item.title}</h2>
-                <p className="mt-3 text-slate-600">{item.description}</p>
-              </article>
-            ))}
+            {loading ? (
+              <div className="space-y-4">
+                <div className="h-28 animate-pulse rounded-3xl bg-slate-100" />
+                <div className="h-28 animate-pulse rounded-3xl bg-slate-100" />
+              </div>
+            ) : announcements.length === 0 ? (
+              <div className="glass-panel p-6 text-slate-600">No announcements yet.</div>
+            ) : (
+              announcements.map((item) => (
+                <article key={item._id} className="glass-panel p-6">
+                  <p className="label">Announcement</p>
+                  <h2 className="mt-2 text-2xl font-semibold text-slate-900">{item.title}</h2>
+                  <p className="mt-3 text-slate-600">{item.description}</p>
+                </article>
+              ))
+            )}
           </div>
         </section>
       </main>

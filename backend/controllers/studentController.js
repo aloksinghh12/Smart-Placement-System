@@ -4,6 +4,7 @@ const User=require("../models/User")
 const Job=require("../models/Job")
 const PlacementDrive=require("../models/PlacementDrive")
 const { computeMatchScore } = require("../utils/placementMatcher")
+const { logActivity } = require('../utils/auditLogger')
 
 const parseList=(value)=>{
 if(Array.isArray(value)) return value
@@ -59,6 +60,17 @@ backlogs:Number(backlogs||0)
 },
 {new:true,upsert:true,runValidators:true}
 )
+
+void logActivity({
+	actorId: req.user.id,
+	actorRole: req.user.role,
+	action: 'profile update',
+	entityType: 'profile',
+	entityId: req.user.id,
+	details: { source: 'student profile' },
+	req
+})
+
 return res.json(profile)
 }
 catch(error){
@@ -68,6 +80,15 @@ return res.status(500).json({message:error.message})
 
 exports.uploadProfileImage=async(req,res)=>{
 try{
+		void logActivity({
+			actorId: req.user.id,
+			actorRole: req.user.role,
+			action: 'profile update',
+			entityType: 'profile',
+			entityId: req.user.id,
+			details: { source: 'student profile' },
+			req
+		})
 if(!req.file){
 return res.status(400).json({message:"Profile image is required"})
 }

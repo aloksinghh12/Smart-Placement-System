@@ -8,6 +8,7 @@ export default function Dashboard() {
   const [dashboard, setDashboard] = useState({ stats: {}, recentApplications: [] })
   const [drives, setDrives] = useState([])
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const loadDashboard = async () => {
@@ -17,6 +18,8 @@ export default function Dashboard() {
         setDrives(drivesResponse.data.slice(0, 3))
       } catch (loadError) {
         setError(loadError.response?.data?.message || 'Unable to load dashboard')
+      } finally {
+        setLoading(false)
       }
     }
 
@@ -40,7 +43,7 @@ export default function Dashboard() {
         <section className="flex-1 space-y-6">
           <div className="glass-panel p-6 sm:p-8">
             <p className="label">Student dashboard</p>
-            <h1 className="mt-2 text-3xl font-bold text-slate-900">Application overview</h1>
+            <h1 className="mt-2 text-3xl font-bold text-slate-900">Placement overview</h1>
             <p className="mt-3 max-w-3xl text-slate-600">
               Track your placement journey, monitor application status, and keep your profile ready for recruiters.
             </p>
@@ -48,17 +51,26 @@ export default function Dashboard() {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {cards.map((card) => (
-              <div key={card.label} className="glass-panel p-5">
-                <p className="text-sm text-slate-500">{card.label}</p>
-                <p className="mt-3 text-3xl font-bold text-slate-900">{card.value}</p>
-              </div>
-            ))}
-            <div className="glass-panel p-5">
-              <p className="text-sm text-slate-500">Best match</p>
-              <p className="mt-3 text-3xl font-bold text-slate-900">{dashboard.bestMatch?.score || 0}%</p>
-              <p className="mt-2 text-sm text-slate-600">{dashboard.bestMatch?.job?.title || 'No matched job yet'}</p>
-            </div>
+            {loading
+              ? Array.from({ length: 7 }).map((_, index) => (
+                  <div key={index} className="glass-panel animate-pulse p-5">
+                    <div className="h-4 w-24 rounded bg-slate-200" />
+                    <div className="mt-3 h-8 w-16 rounded bg-slate-200" />
+                  </div>
+                ))
+              : [
+                  ...cards.map((card) => (
+                    <div key={card.label} className="glass-panel p-5">
+                      <p className="text-sm text-slate-500">{card.label}</p>
+                      <p className="mt-3 text-3xl font-bold text-slate-900">{card.value}</p>
+                    </div>
+                  )),
+                  <div key="best-match" className="glass-panel p-5">
+                    <p className="text-sm text-slate-500">Best match</p>
+                    <p className="mt-3 text-3xl font-bold text-slate-900">{dashboard.bestMatch?.score || 0}%</p>
+                    <p className="mt-2 text-sm text-slate-600">{dashboard.bestMatch?.job?.title || 'No matched job yet'}</p>
+                  </div>
+                ]}
           </div>
 
           <div className="glass-panel p-6">
@@ -73,7 +85,12 @@ export default function Dashboard() {
             </div>
 
             <div className="mt-5 space-y-3">
-              {(dashboard.recentApplications || []).length === 0 ? (
+              {loading ? (
+                <div className="space-y-3">
+                  <div className="h-20 animate-pulse rounded-2xl bg-slate-100" />
+                  <div className="h-20 animate-pulse rounded-2xl bg-slate-100" />
+                </div>
+              ) : (dashboard.recentApplications || []).length === 0 ? (
                 <p className="text-slate-500">No applications yet.</p>
               ) : (
                 dashboard.recentApplications.map((application) => (
@@ -102,7 +119,12 @@ export default function Dashboard() {
               </Link>
             </div>
             <div className="mt-4 space-y-3">
-              {drives.length === 0 ? (
+              {loading ? (
+                <div className="space-y-3">
+                  <div className="h-20 animate-pulse rounded-2xl bg-slate-100" />
+                  <div className="h-20 animate-pulse rounded-2xl bg-slate-100" />
+                </div>
+              ) : drives.length === 0 ? (
                 <p className="text-slate-500">No upcoming drives right now.</p>
               ) : (
                 drives.map((drive) => (

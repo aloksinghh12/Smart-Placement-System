@@ -5,6 +5,13 @@ const Job=require("../models/Job")
 const User=require("../models/User")
 const PlacementDrive=require("../models/PlacementDrive")
 const bcrypt=require("bcrypt")
+const mongoose = require('mongoose')
+const path = require('path')
+const fs = require('fs/promises')
+const Activity = require('../models/Activity')
+const { emitNotification } = require('../utils/realtime')
+const { logActivity } = require('../utils/auditLogger')
+const { getActiveUserCount, getRecentErrors } = require('../utils/monitoringStore')
 
 const normalizeList=(value)=>{
 if(Array.isArray(value)) return value
@@ -12,6 +19,16 @@ if(typeof value==="string" && value.trim()){
 return value.split(",").map((item)=>item.trim()).filter(Boolean)
 }
 return []
+}
+
+const emitJobAlert = (job, title, message) => {
+	emitNotification({
+		audience: 'student',
+		type: 'job',
+		title,
+		message,
+		meta: { jobId: job?._id, companyId: job?.company || null }
+	})
 }
 
 exports.addCompany=async(req,res)=>{
@@ -56,6 +73,19 @@ company:req.body.company,
 createdBy:req.user.id,
 createdByAdmin:req.user.id
 })
+
+void logActivity({
+	actorId: req.user.id,
+	actorRole: req.user.role,
+	action: 'job created',
+	entityType: 'job',
+	entityId: job._id,
+	details: { title: job.title, company: req.body.company },
+	req
+})
+
+emitJobAlert(job, 'New job alert', `${job.title} is now available.`)
+
 return res.status(201).json(job)
 }
 catch(error){
@@ -86,6 +116,18 @@ if(!job){
 return res.status(404).json({message:"Job not found"})
 }
 
+void logActivity({
+	actorId: req.user.id,
+	actorRole: req.user.role,
+	action: 'job updated',
+	entityType: 'job',
+	entityId: job._id,
+	details: { title: job.title },
+	req
+})
+
+emitJobAlert(job, 'Job update alert', `${job.title} has been updated.`)
+
 return res.json(job)
 }
 catch(error){
@@ -99,6 +141,19 @@ const job=await Job.findByIdAndDelete(req.params.id)
 if(!job){
 return res.status(404).json({message:"Job not found"})
 }
+
+void logActivity({
+	actorId: req.user.id,
+	actorRole: req.user.role,
+	action: 'job deleted',
+	entityType: 'job',
+	entityId: req.params.id,
+	details: { title: job.title },
+	req
+})
+
+emitJobAlert(job, 'Job removed', `${job.title} has been removed.`)
+
 return res.json({message:"Job deleted successfully"})
 }
 catch(error){
@@ -129,6 +184,27 @@ return res.status(500).json({message:error.message})
 exports.updateStatus=async(req,res)=>{
 try{
 const application=await Application.findByIdAndUpdate(req.params.id,{status:req.body.status},{new:true}).populate({path:"student",populate:{path:"userId",select:"name email role"}}).populate({path:"job",populate:{path:"company"}})
+
+if (application) {
+	void logActivity({
+		actorId: req.user.id,
+		actorRole: req.user.role,
+		action: 'application status changed',
+		entityType: 'application',
+		entityId: application._id,
+		details: { status: application.status, jobId: application.job?._id },
+		req
+	})
+
+	emitNotification({
+		audience: 'student',
+		type: application.status.toLowerCase(),
+		title: `${application.status} alert`,
+		message: `${application.student?.userId?.name || 'A student'} application status changed to ${application.status}.`,
+		meta: { applicationId: application._id, jobId: application.job?._id, status: application.status }
+	})
+}
+
 return res.json(application)
 }
 catch(error){
@@ -181,6 +257,44 @@ jobTitle:item.job?.title||"Job",
 status:item.status,
 timestamp:item.createdAt
 }))
+})
+}
+catch(error){
+return res.status(500).json({message:error.message})
+}
+}
+
+exports.getActivityLogs=async(req,res)=>{
+try{
+const logs=await Activity.find().populate('actorId','name email role').sort({createdAt:-1}).limit(50)
+return res.json(logs)
+}
+catch(error){
+return res.status(500).json({message:error.message})
+}
+}
+
+exports.getMonitoring=async(req,res)=>{
+try{
+const uploadsDir = path.join(__dirname, '..', 'uploads')
+let totalUploads = 0
+
+try {
+	const files = await fs.readdir(uploadsDir)
+	totalUploads = files.length
+} catch (error) {
+	totalUploads = 0
+}
+
+return res.json({
+	activeUsers: getActiveUserCount(),
+	apiHealth: 'ok',
+	dbStatus: {
+		state: mongoose.connection.readyState,
+		label: ['disconnected', 'connected', 'connecting', 'disconnecting'][mongoose.connection.readyState] || 'unknown'
+	},
+	totalUploads,
+	recentErrors: getRecentErrors()
 })
 }
 catch(error){

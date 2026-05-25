@@ -16,6 +16,9 @@ const emptyInterview = { studentId: '', jobId: '', date: '', time: '', meetingLi
 
 export default function AdminDashboard() {
   const [analytics, setAnalytics] = useState({ totals: {}, statusBreakdown: [] })
+  const [monitoring, setMonitoring] = useState({ activeUsers: 0, apiHealth: 'unknown', dbStatus: {}, totalUploads: 0, recentErrors: [] })
+  const [feedbackAnalytics, setFeedbackAnalytics] = useState({ totalFeedback: 0, interviewFeedback: 0, averageRating: '0.0', recentFeedback: [] })
+  const [activityLogs, setActivityLogs] = useState([])
   const [students, setStudents] = useState([])
   const [companies, setCompanies] = useState([])
   const [jobs, setJobs] = useState([])
@@ -35,8 +38,11 @@ export default function AdminDashboard() {
 
   const loadData = async () => {
     try {
-      const [analyticsResponse, studentsResponse, companiesResponse, jobsResponse, drivesResponse, announcementsResponse, interviewsResponse] = await Promise.all([
+      const [analyticsResponse, monitoringResponse, feedbackResponse, activityResponse, studentsResponse, companiesResponse, jobsResponse, drivesResponse, announcementsResponse, interviewsResponse] = await Promise.all([
         API.get('/admin/analytics'),
+        API.get('/admin/monitoring'),
+        API.get('/feedback/analytics'),
+        API.get('/admin/activity'),
         API.get('/admin/students'),
         API.get('/admin/companies'),
         API.get('/jobs'),
@@ -46,6 +52,9 @@ export default function AdminDashboard() {
       ])
 
       setAnalytics(analyticsResponse.data)
+  setMonitoring(monitoringResponse.data)
+  setFeedbackAnalytics(feedbackResponse.data)
+  setActivityLogs(activityResponse.data || [])
       setStudents(studentsResponse.data)
       setCompanies(companiesResponse.data)
       setJobs(jobsResponse.data || [])
@@ -487,6 +496,84 @@ export default function AdminDashboard() {
             </div>
           </div>
 
+          <div className="grid gap-6 xl:grid-cols-2">
+            <div className="glass-panel p-6">
+              <h2 className="text-xl font-semibold text-slate-900">System monitoring</h2>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <p className="text-sm text-slate-500">Active users</p>
+                  <p className="mt-2 text-3xl font-bold text-slate-900">{monitoring.activeUsers || 0}</p>
+                </div>
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <p className="text-sm text-slate-500">API health</p>
+                  <p className="mt-2 text-lg font-semibold text-slate-900">{monitoring.apiHealth || 'unknown'}</p>
+                </div>
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <p className="text-sm text-slate-500">DB status</p>
+                  <p className="mt-2 text-lg font-semibold text-slate-900">{monitoring.dbStatus?.label || 'unknown'}</p>
+                </div>
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <p className="text-sm text-slate-500">Total uploads</p>
+                  <p className="mt-2 text-3xl font-bold text-slate-900">{monitoring.totalUploads || 0}</p>
+                </div>
+              </div>
+              <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+                Security remains enforced through JWT cookies, rate limiting, role checks, and upload validation.
+              </div>
+              <div className="mt-4 space-y-3">
+                <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#1a365d]">Recent errors</h3>
+                {monitoring.recentErrors?.length ? (
+                  monitoring.recentErrors.map((item, index) => (
+                    <div key={`${item.createdAt}-${index}`} className="rounded-2xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
+                      <p className="font-semibold">{item.source}</p>
+                      <p className="mt-1">{item.message}</p>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-sm text-slate-500">No recent server errors.</p>
+                )}
+              </div>
+            </div>
+
+            <div className="glass-panel p-6">
+              <h2 className="text-xl font-semibold text-slate-900">Interview feedback analytics</h2>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <p className="text-sm text-slate-500">Total feedback</p>
+                  <p className="mt-2 text-3xl font-bold text-slate-900">{feedbackAnalytics.totalFeedback || 0}</p>
+                </div>
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <p className="text-sm text-slate-500">Interview feedback</p>
+                  <p className="mt-2 text-3xl font-bold text-slate-900">{feedbackAnalytics.interviewFeedback || 0}</p>
+                </div>
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <p className="text-sm text-slate-500">Average rating</p>
+                  <p className="mt-2 text-3xl font-bold text-slate-900">{feedbackAnalytics.averageRating || '0.0'}</p>
+                </div>
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <p className="text-sm text-slate-500">Recent entries</p>
+                  <p className="mt-2 text-3xl font-bold text-slate-900">{feedbackAnalytics.recentFeedback?.length || 0}</p>
+                </div>
+              </div>
+              <div className="mt-4 space-y-3">
+                {feedbackAnalytics.recentFeedback?.length ? (
+                  feedbackAnalytics.recentFeedback.map((entry) => (
+                    <article key={entry.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="font-semibold text-slate-900">{entry.studentName}</p>
+                        <span className="chip">{entry.feedbackType}</span>
+                      </div>
+                      <p className="mt-2">{entry.companyName} · Rating {entry.rating}/5</p>
+                      <p className="mt-1">{entry.recommendation || 'No recommendation provided'}</p>
+                    </article>
+                  ))
+                ) : (
+                  <p className="text-sm text-slate-500">No feedback submissions yet.</p>
+                )}
+              </div>
+            </div>
+          </div>
+
           <div className="glass-panel p-6">
             <h2 className="text-xl font-semibold text-slate-900">Students</h2>
             <div className="mt-4 overflow-x-auto">
@@ -506,6 +593,32 @@ export default function AdminDashboard() {
                       <td className="py-3 pr-4">{student.userId?.email}</td>
                       <td className="py-3 pr-4">{(student.skills || []).join(', ') || '—'}</td>
                       <td className="py-3 pr-4">{student.resume ? 'Uploaded' : 'Pending'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="glass-panel p-6">
+            <h2 className="text-xl font-semibold text-slate-900">Audit logs</h2>
+            <div className="mt-4 overflow-x-auto">
+              <table className="min-w-full text-left text-sm text-slate-700">
+                <thead className="text-slate-500">
+                  <tr>
+                    <th className="py-3 pr-4">Actor</th>
+                    <th className="py-3 pr-4">Action</th>
+                    <th className="py-3 pr-4">Entity</th>
+                    <th className="py-3 pr-4">Time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {activityLogs.map((log) => (
+                    <tr key={log._id} className="border-t border-slate-200">
+                      <td className="py-3 pr-4 text-slate-900">{log.actorId?.name || 'Unknown'}</td>
+                      <td className="py-3 pr-4">{log.action}</td>
+                      <td className="py-3 pr-4">{log.entityType || '—'}</td>
+                      <td className="py-3 pr-4">{new Date(log.createdAt).toLocaleString()}</td>
                     </tr>
                   ))}
                 </tbody>

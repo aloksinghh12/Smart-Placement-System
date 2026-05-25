@@ -8,6 +8,7 @@ const statusOptions = ['Pending', 'Shortlisted', 'Interview', 'Selected', 'Rejec
 export default function ManageApplications() {
   const [applications, setApplications] = useState([])
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
 
   const loadApplications = async () => {
     try {
@@ -16,6 +17,8 @@ export default function ManageApplications() {
       setError('')
     } catch (loadError) {
       setError(loadError.response?.data?.message || 'Unable to load applications')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -55,7 +58,20 @@ export default function ManageApplications() {
                 </tr>
               </thead>
               <tbody>
-                {applications.map((application) => (
+                {loading ? (
+                  <tr>
+                    <td className="py-6 text-slate-500" colSpan="4">
+                      Loading applications...
+                    </td>
+                  </tr>
+                ) : applications.length === 0 ? (
+                  <tr>
+                    <td className="py-6 text-slate-500" colSpan="4">
+                      No applications have been submitted yet.
+                    </td>
+                  </tr>
+                ) : (
+                  applications.map((application) => (
                   <tr key={application._id} className="border-t border-slate-200">
                     <td className="py-3 pr-4 text-slate-900">{application.student?.userId?.name}</td>
                     <td className="py-3 pr-4">{application.job?.title}</td>
@@ -74,7 +90,8 @@ export default function ManageApplications() {
                       </select>
                     </td>
                   </tr>
-                ))}
+                  ))
+                )}
               </tbody>
             </table>
           </div>

@@ -1,4 +1,4 @@
-export default function JobCard({ job, status, onApply }) {
+export default function JobCard({ job, status, onApply, saved = false, onSaveToggle }) {
   return (
     <article className="glass-panel flex h-full flex-col justify-between p-5">
       <div>
@@ -27,18 +27,29 @@ export default function JobCard({ job, status, onApply }) {
         ) : null}
       </div>
 
-      <div className="mt-5 flex items-center justify-between gap-3 text-sm text-slate-600">
+      <div className="mt-5 flex flex-col gap-4 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p>{job.location || 'Remote / Hybrid'}</p>
           <p>{job.jobType || job.employmentType || 'Full-time'}</p>
         </div>
-        <button
-          className="btn-primary"
-          onClick={() => onApply?.(job._id)}
-          disabled={Boolean(status) || job.isEligible === false}
-        >
-          {status ? 'Applied' : job.isEligible === false ? 'Not Eligible' : 'Apply Now'}
-        </button>
+        <div className="flex flex-wrap gap-2 sm:justify-end">
+          <button
+            type="button"
+            className="btn-secondary px-4 py-2"
+            onClick={() => onSaveToggle?.(job._id)}
+            aria-label={saved ? `Remove ${job.title} from saved jobs` : `Save ${job.title}`}
+          >
+            {saved ? 'Saved' : 'Save Job'}
+          </button>
+          <button
+            type="button"
+            className="btn-primary px-4 py-2"
+            onClick={() => onApply?.(job._id)}
+            disabled={Boolean(status) || job.isEligible === false}
+          >
+            {status ? 'Applied' : job.isEligible === false ? 'Not Eligible' : 'Apply Now'}
+          </button>
+        </div>
       </div>
     </article>
   )

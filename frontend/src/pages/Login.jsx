@@ -9,7 +9,11 @@ export default function Login() {
   const [roleHint, setRoleHint] = useState('student')
   const [forgotEmail, setForgotEmail] = useState('')
   const [forgotMessage, setForgotMessage] = useState('')
+  const [rememberMe, setRememberMe] = useState(true)
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
   const { login } = useAuth()
 
@@ -22,13 +26,24 @@ export default function Login() {
   const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
+    setSuccess('')
 
     try {
+      setLoading(true)
+
       const response = await API.post('/auth/login', { email, password, role: roleHint })
-      login(response.data)
+
+      if (!response.data?.user) {
+        throw new Error('Unexpected login response')
+      }
+
+      login(response.data, rememberMe)
+      setSuccess(response.data?.message || 'Login successful')
       navigate(response.data.user.role === 'admin' ? '/admin' : '/dashboard')
     } catch (err) {
-      setError(err.response?.data?.message || 'Unable to login')
+      setError(err.response?.data?.message || 'Unable to login. Check your email and password and try again.')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -47,7 +62,7 @@ export default function Login() {
   return (
     <main className="mx-auto grid min-h-screen max-w-7xl place-items-center px-4 py-12 sm:px-6 lg:px-8 bg-slate-50">
       <section className="grid w-full gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="glass-panel overflow-hidden p-8 sm:p-10">
+        <div className="glass-panel brand-hero overflow-hidden p-8 sm:p-10">
           <p className="label">Smart Placement</p>
           <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl">
             Build a sharper placement pipeline.
@@ -84,13 +99,30 @@ export default function Login() {
 
           <label className="block text-sm text-slate-700">
             Password
-            <input value={password} onChange={(e) => setPassword(e.target.value)} type="password" className="input-field mt-2" placeholder="••••••••" />
+            <div className="relative mt-2">
+              <input value={password} onChange={(e) => setPassword(e.target.value)} type={showPassword ? 'text' : 'password'} className="input-field pr-16" placeholder="Enter your password" autoComplete="current-password" />
+              <button
+                type="button"
+                className="absolute inset-y-0 right-3 my-auto rounded-full px-2 text-slate-500 hover:text-slate-900"
+                onClick={() => setShowPassword((current) => !current)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
+          </label>
+
+          <label className="flex items-center gap-2 text-sm text-slate-700">
+            <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="h-4 w-4 rounded border-slate-300 text-[#1a365d] focus:ring-[#1a365d]" />
+            Remember me
           </label>
 
           {error ? <p className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p> : null}
 
-          <button className="btn-primary w-full" type="submit">
-            Login to {roleHint === 'admin' ? 'Admin Portal' : 'Student Portal'}
+          {success ? <p className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{success}</p> : null}
+
+          <button className="btn-primary w-full" type="submit" disabled={loading}>
+            {loading ? 'Logging in...' : `Login to ${roleHint === 'admin' ? 'Admin Portal' : 'Student Portal'}`}
           </button>
 
           <div className="space-y-2">
@@ -106,7 +138,7 @@ export default function Login() {
 
           <p className="text-sm text-slate-600">
             New student?{' '}
-            <Link to="/register" className="font-semibold text-blue-700 hover:text-blue-800">
+            <Link to="/register" className="font-semibold text-[#1a365d] hover:text-[#274b7b]">
               Create an account
             </Link>
           </p>

@@ -1,5 +1,7 @@
 const PlacementDrive = require("../models/PlacementDrive")
 const Student = require("../models/Student")
+const { emitNotification } = require('../utils/realtime')
+const { logActivity } = require('../utils/auditLogger')
 
 exports.createDrive = async (req, res) => {
   try {
@@ -12,6 +14,24 @@ exports.createDrive = async (req, res) => {
       registrationLink: req.body.registrationLink,
       status: req.body.status || "Upcoming",
       createdByAdmin: req.user.id
+    })
+
+    void logActivity({
+      actorId: req.user.id,
+      actorRole: req.user.role,
+      action: 'placement drive created',
+      entityType: 'drive',
+      entityId: drive._id,
+      details: { companyName: drive.companyName, status: drive.status },
+      req
+    })
+
+    emitNotification({
+      audience: 'student',
+      type: 'drive',
+      title: 'Placement drive alert',
+      message: `${drive.companyName} has a new ${drive.status.toLowerCase()} drive on ${new Date(drive.driveDate).toLocaleDateString()}.`,
+      meta: { driveId: drive._id, companyName: drive.companyName }
     })
 
     return res.status(201).json(drive)
@@ -49,6 +69,24 @@ exports.updateDrive = async (req, res) => {
       return res.status(404).json({ message: "Drive not found" })
     }
 
+    void logActivity({
+      actorId: req.user.id,
+      actorRole: req.user.role,
+      action: 'placement drive updated',
+      entityType: 'drive',
+      entityId: drive._id,
+      details: { companyName: drive.companyName, status: drive.status },
+      req
+    })
+
+    emitNotification({
+      audience: 'student',
+      type: 'drive',
+      title: 'Placement drive alert',
+      message: `${drive.companyName} drive has been updated.`,
+      meta: { driveId: drive._id, companyName: drive.companyName }
+    })
+
     return res.json(drive)
   } catch (error) {
     return res.status(500).json({ message: error.message })
@@ -61,6 +99,16 @@ exports.deleteDrive = async (req, res) => {
     if (!drive) {
       return res.status(404).json({ message: "Drive not found" })
     }
+
+    void logActivity({
+      actorId: req.user.id,
+      actorRole: req.user.role,
+      action: 'placement drive deleted',
+      entityType: 'drive',
+      entityId: req.params.id,
+      details: { companyName: drive.companyName },
+      req
+    })
 
     return res.json({ message: "Drive deleted successfully" })
   } catch (error) {
@@ -87,6 +135,16 @@ exports.registerDrive = async (req, res) => {
 
     drive.registeredStudents.push(student._id)
     await drive.save()
+
+    void logActivity({
+      actorId: req.user.id,
+      actorRole: req.user.role,
+      action: 'drive registration',
+      entityType: 'drive',
+      entityId: drive._id,
+      details: { companyName: drive.companyName },
+      req
+    })
 
     return res.json({ message: "Drive registration successful", drive })
   } catch (error) {

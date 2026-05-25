@@ -2,6 +2,7 @@ const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const User = require('../models/User')
 const Student = require('../models/Student')
+const { buildKey, getAttemptState, recordFailure, resetAttempts } = require('../utils/authAttemptStore')
 const {
 	clearAuthCookies,
 	setAuthCookies,
@@ -9,6 +10,7 @@ const {
 	signRefreshToken,
 	getRefreshSecret
 } = require('../utils/authTokens')
+const { logActivity } = require('../utils/auditLogger')
 
 const passwordRule = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/
 
@@ -33,6 +35,10 @@ const buildSafeUser = async (userId) => {
 				name: user.name,
 				email: user.email,
 				role: user.role,
+				phone: user.phone || '',
+				college: user.college || '',
+				branch: user.branch || '',
+				skills: user.skills || [],
 				profilePicture: user.profilePicture || '',
 				profileImage: user.profileImage || ''
 			}
@@ -46,13 +52,16 @@ const storeRefreshToken = async (userId, refreshToken) => {
 
 const issueAuthSession = async (user, res) => {
 	const payload = { id: user._id.toString(), role: user.role }
-	const accessToken = signAccessToken(payload)
+	const token = signAccessToken(payload)
 	const refreshToken = signRefreshToken(payload)
 
 	await storeRefreshToken(user._id, refreshToken)
-	setAuthCookies(res, accessToken, refreshToken)
+	setAuthCookies(res, token, refreshToken)
 
-	return buildSafeUser(user._id)
+	return {
+		token,
+		user: await buildSafeUser(user._id)
+	}
 }
 
 const clearAuthSession = async (userId, res) => {
@@ -69,12 +78,26 @@ const validatePassword = (password) => {
 	return ''
 }
 
+const validateEmail = (email) => /^[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(String(email || '').trim())
+
+const validateRegistrationPayload = ({ name, email, password, college, branch, skills }) => {
+	if (!String(name || '').trim()) return 'Full name is required'
+	if (!String(email || '').trim()) return 'Email is required'
+	if (!validateEmail(email)) return 'Enter a valid email'
+	if (!String(password || '').trim()) return 'Password is required'
+	if (!String(college || '').trim()) return 'College name is required'
+	if (!String(branch || '').trim()) return 'Branch is required'
+	if (!parseList(skills).length) return 'Skills are required'
+	return ''
+}
+
 exports.register=async(req,res)=>{
 try{
 const{name,email,password,college,branch,skills,phone}=req.body
 
-if(!name||!email||!password){
-return res.status(400).json({message:"Name, email and password are required"})
+const registrationError = validateRegistrationPayload({ name, email, password, college, branch, skills })
+if (registrationError) {
+return res.status(400).json({message:registrationError})
 }
 
 const passwordError = validatePassword(password)
@@ -93,33 +116,46 @@ const hash=await bcrypt.hash(password,salt)
 
 const normalizedSkills=parseList(skills)
 
-const user=await User.create({
-name,
-email:normalizedEmail,
-password:hash,
-role:"student",
-college:college||"",
-branch:branch||"",
-skills:normalizedSkills,
-phone:phone||"",
-profilePicture:req.body.profilePicture||"",
-profileImage:req.body.profileImage||req.body.profilePicture||""
-})
-await Student.create({
-userId:user._id,
-phone:phone||"",
-skills:normalizedSkills,
-education:[]
-})
+let user
+try {
+	user=await User.create({
+	name,
+	email:normalizedEmail,
+	password:hash,
+	role:"student",
+	college:college||"",
+	branch:branch||"",
+	skills:normalizedSkills,
+	phone:phone||"",
+	profilePicture:req.body.profilePicture||"",
+	profileImage:req.body.profileImage||req.body.profilePicture||""
+	})
+	await Student.create({
+	userId:user._id,
+	phone:phone||"",
+	skills:normalizedSkills,
+	education:[]
+	})
+} catch (createError) {
+	if (user?._id) {
+		await User.findByIdAndDelete(user._id)
+	}
+	throw createError
+}
 
-const safeUser = await issueAuthSession(user, res)
+const { token, user: safeUser } = await issueAuthSession(user, res)
 
 return res.status(201).json({
-message:"Student registered successfully",
-user:safeUser
+	success:true,
+	message:"Registration successful",
+	token,
+	user:safeUser
 })
 }
 catch(error){
+	if (error?.code === 11000 && error.keyPattern?.email) {
+		return res.status(400).json({message:"User already exists"})
+	}
 return res.status(500).json({message:error.message})
 }
 }
@@ -127,6 +163,7 @@ return res.status(500).json({message:error.message})
 exports.login=async(req,res)=>{
 try{
 const{email,password,role}=req.body
+const authAttemptKey = req.authAttemptKey || buildKey(req, email)
 
 if(!email||!password){
 return res.status(400).json({message:"Email and password are required"})
@@ -134,26 +171,47 @@ return res.status(400).json({message:"Email and password are required"})
 
 const user=await User.findOne({email:normalizeEmail(email)}).select("+password +refreshTokenHash")
 if(!user){
-return res.status(404).json({message:"User not found"})
+recordFailure(authAttemptKey)
+return res.status(401).json({message:"Invalid email or password"})
 }
 
 if (role && user.role !== role) {
-return res.status(403).json({message:"Invalid login role"})
+recordFailure(authAttemptKey)
+return res.status(403).json({message:"This account type cannot sign in here"})
 }
 
 if(!user.password){
-return res.status(400).json({message:"Invalid credentials"})
+recordFailure(authAttemptKey)
+return res.status(401).json({message:"Invalid email or password"})
 }
 
 const match=await bcrypt.compare(password,user.password)
 if(!match){
-return res.status(400).json({message:"Invalid credentials"})
+const failedState = recordFailure(authAttemptKey)
+if (failedState.failedCount >= 10) {
+return res.status(429).json({message:"Too many failed attempts. Try again after 15 minutes."})
+}
+return res.status(401).json({message:"Invalid email or password"})
 }
 
-const safeUser = await issueAuthSession(user, res)
+const { token, user: safeUser } = await issueAuthSession(user, res)
+resetAttempts(authAttemptKey)
+
+void logActivity({
+	actorId: user._id,
+	actorRole: user.role,
+	action: `${user.role} login`,
+	entityType: 'auth',
+	entityId: user._id,
+	details: { email: user.email },
+	req
+})
 
 return res.json({
-user:safeUser
+	success:true,
+	message:"Login successful",
+	token,
+	user:safeUser
 })
 }
 catch(error){
@@ -163,7 +221,10 @@ return res.status(500).json({message:error.message})
 
 exports.me=async(req,res)=>{
 try{
-const user=await User.findById(req.user.id).select("-password -refreshTokenHash")
+const user=await buildSafeUser(req.user.id)
+if(!user){
+return res.status(404).json({message:"User not found"})
+}
 return res.json(user)
 }
 catch(error){
@@ -228,7 +289,12 @@ await storeRefreshToken(user._id,nextRefreshToken)
 setAuthCookies(res,nextAccessToken,nextRefreshToken)
 
 const safeUser=await buildSafeUser(user._id)
-return res.json({user:safeUser})
+return res.json({
+	success:true,
+	message:"Session refreshed",
+	token:nextAccessToken,
+	user:safeUser
+})
 }
 catch(error){
 clearAuthCookies(res)

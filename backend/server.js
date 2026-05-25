@@ -1,4 +1,5 @@
 const express=require("express")
+const http = require('http')
 const path=require("path")
 const dotenv=require("dotenv")
 const cors=require("cors")
@@ -9,7 +10,12 @@ const mongoSanitize=require("express-mongo-sanitize")
 const hpp=require("hpp")
 const xss=require("xss-clean")
 const bcrypt=require("bcrypt")
+const jwt = require('jsonwebtoken')
+const { Server } = require('socket.io')
 const { apiLimiter } = require('./middleware/rateLimitMiddleware')
+const { getJwtSecret } = require('./utils/authTokens')
+const { setSocketServer } = require('./utils/realtime')
+const { recordError, registerConnection, unregisterConnection } = require('./utils/monitoringStore')
 
 dotenv.config({path:path.join(__dirname,".env")})
 
@@ -49,7 +55,12 @@ const app=express()
 app.disable("x-powered-by")
 app.set("trust proxy",1)
 
-const allowedOrigins=[process.env.FRONTEND_URL||"http://localhost:5173","http://127.0.0.1:5173"]
+const allowedOrigins=[
+process.env.FRONTEND_URL||"http://localhost:5173",
+"http://127.0.0.1:5173",
+process.env.CLIENT_URL,
+process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null
+].filter(Boolean)
 
 app.use(helmet())
 app.use(compression())
@@ -72,6 +83,39 @@ allowedHeaders:["Content-Type","Authorization"]
 }))
 app.use('/api', apiLimiter)
 app.use("/uploads",express.static(path.join(__dirname,"uploads")))
+
+const server = http.createServer(app)
+const io = new Server(server, {
+	cors: {
+		origin: allowedOrigins,
+		credentials: true
+	}
+})
+
+setSocketServer(io)
+
+io.use((socket, next) => {
+	const token = socket.handshake.auth?.token || socket.handshake.headers.authorization?.replace(/^Bearer\s+/i, '')
+
+	if (!token) {
+		return next(new Error('Unauthorized'))
+	}
+
+	try {
+		socket.user = jwt.verify(token, getJwtSecret())
+		return next()
+	} catch (error) {
+		return next(new Error('Unauthorized'))
+	}
+})
+
+io.on('connection', (socket) => {
+	registerConnection(socket.id, socket.user)
+
+	socket.on('disconnect', () => {
+		unregisterConnection(socket.id)
+	})
+})
 
 app.get("/api",(req,res)=>{
 res.json({message:"Smart Placement Management System API is running"})
@@ -97,6 +141,12 @@ res.status(404).json({message:"Route not found"})
 
 app.use((err,req,res,next)=>{
 console.error("Unhandled error:",err.message)
+recordError({
+	message: err.message,
+	stack: err.stack,
+	source: req.path,
+	status: err.status||err.statusCode||500
+})
 const status=err.status||err.statusCode||500
 const message=process.env.NODE_ENV==="production"&&status===500?"Internal server error":err.message
 res.status(status).json({message})
@@ -108,7 +158,7 @@ const startServer=async()=>{
 await connectDB(process.env.MONGO_URI)
 await ensureDefaultAdmin()
 
-app.listen(PORT,()=>{
+server.listen(PORT,()=>{
 console.log(`Server running on port ${PORT}`)
 })
 }

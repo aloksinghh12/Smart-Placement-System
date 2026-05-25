@@ -6,6 +6,7 @@ import Sidebar from '../components/Sidebar'
 export default function Leaderboard() {
   const [entries, setEntries] = useState([])
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const loadLeaderboard = async () => {
@@ -14,6 +15,8 @@ export default function Leaderboard() {
         setEntries(response.data)
       } catch (loadError) {
         setError(loadError.response?.data?.message || 'Unable to load leaderboard')
+      } finally {
+        setLoading(false)
       }
     }
 
@@ -35,6 +38,12 @@ export default function Leaderboard() {
 
           <div className="glass-panel overflow-hidden p-0">
             <div className="overflow-x-auto">
+              {loading ? (
+                <div className="p-6">
+                  <div className="h-10 animate-pulse rounded-2xl bg-slate-100" />
+                  <div className="mt-4 h-24 animate-pulse rounded-2xl bg-slate-100" />
+                </div>
+              ) : (
               <table className="min-w-full text-left text-sm">
                 <thead className="bg-slate-50 text-slate-500">
                   <tr>
@@ -47,18 +56,27 @@ export default function Leaderboard() {
                   </tr>
                 </thead>
                 <tbody>
-                  {entries.map((entry, index) => (
-                    <tr key={entry.studentId} className="border-t border-slate-200">
-                      <td className="px-6 py-4 font-semibold text-slate-900">{index + 1}</td>
-                      <td className="px-6 py-4 text-slate-900">{entry.name}</td>
-                      <td className="px-6 py-4 text-slate-600">{entry.college || 'N/A'}</td>
-                      <td className="px-6 py-4 text-slate-600">{entry.applications}</td>
-                      <td className="px-6 py-4 text-slate-600">{entry.selected}</td>
-                      <td className="px-6 py-4 font-semibold text-[#1a365d]">{entry.score}</td>
+                  {entries.length === 0 ? (
+                    <tr>
+                      <td className="px-6 py-6 text-slate-500" colSpan="6">
+                        No leaderboard entries yet.
+                      </td>
                     </tr>
-                  ))}
+                  ) : (
+                    entries.map((entry, index) => (
+                      <tr key={entry.studentId} className="border-t border-slate-200">
+                        <td className="px-6 py-4 font-semibold text-slate-900">{index + 1}</td>
+                        <td className="px-6 py-4 text-slate-900">{entry.name}</td>
+                        <td className="px-6 py-4 text-slate-600">{entry.college || 'N/A'}</td>
+                        <td className="px-6 py-4 text-slate-600">{entry.applications}</td>
+                        <td className="px-6 py-4 text-slate-600">{entry.selected}</td>
+                        <td className="px-6 py-4 font-semibold text-[#1a365d]">{entry.score}</td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
+              )}
             </div>
           </div>
         </section>

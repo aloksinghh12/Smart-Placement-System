@@ -14,15 +14,15 @@ refresh
 }=require("../controllers/authController")
 
 const auth=require("../middleware/authMiddleware")
-const { authLimiter } = require('../middleware/rateLimitMiddleware')
+const authAttemptLimiter = require('../middleware/authAttemptMiddleware')
 
-router.post("/register",authLimiter,register)
+router.post("/register",register)
 
-router.post("/login",authLimiter,login)
+router.post("/login",authAttemptLimiter,login)
 
 router.post("/logout",auth,logout)
 
-router.post("/forgot-password",authLimiter,forgotPassword)
+router.post("/forgot-password",forgotPassword)
 
 router.post("/refresh",refresh)
 

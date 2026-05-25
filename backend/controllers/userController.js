@@ -1,5 +1,6 @@
 const User = require("../models/User")
 const Student = require("../models/Student")
+const { logActivity } = require('../utils/auditLogger')
 
 const parseList = (value) => {
   if (Array.isArray(value)) return value
@@ -86,6 +87,15 @@ exports.updateProfile = async (req, res) => {
       },
       { new: true, upsert: true, runValidators: true }
     )
+      void logActivity({
+        actorId: req.user.id,
+        actorRole: req.user.role,
+        action: 'profile update',
+        entityType: 'profile',
+        entityId: req.user.id,
+        details: { source: 'user profile' },
+        req
+      })
 
     return res.json(user)
   } catch (error) {

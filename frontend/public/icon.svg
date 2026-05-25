@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="Smart Placement icon">
+  <rect width="192" height="192" rx="40" fill="#1A365D"/>
+  <circle cx="96" cy="74" r="32" fill="#C09230"/>
+  <path d="M48 140c0-26.51 21.49-48 48-48s48 21.49 48 48" fill="#F8FAFC" opacity="0.95"/>
+  <path d="M70 96h52" stroke="#1A365D" stroke-width="8" stroke-linecap="round"/>
+</svg>

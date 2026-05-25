@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken')
 const bcrypt = require('bcrypt')
 const User = require('../models/User')
-const { getRefreshSecret, setAccessCookie, signAccessToken } = require('../utils/authTokens')
+const { getJwtSecret, getRefreshSecret, setAccessCookie, signAccessToken } = require('../utils/authTokens')
 
 const getBearerToken = (req) => {
 	const header = req.headers.authorization || ''
@@ -13,7 +13,7 @@ module.exports = async (req, res, next) => {
 
 	if (accessToken) {
 		try {
-			req.user = jwt.verify(accessToken, process.env.JWT_SECRET)
+			req.user = jwt.verify(accessToken, getJwtSecret())
 			return next()
 		} catch (error) {
 			// Fall through to refresh token logic.

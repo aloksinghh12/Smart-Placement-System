@@ -19,6 +19,8 @@ getStudents,
 getApplications,
 updateStatus,
 getAnalytics,
+getMonitoring,
+getActivityLogs,
 createAdmin,
 updateJob,
 deleteJob
@@ -138,6 +140,20 @@ router.get(
 auth,
 role("admin"),
 getAnalytics
+)
+
+router.get(
+"/monitoring",
+auth,
+role("admin"),
+getMonitoring
+)
+
+router.get(
+"/activity",
+auth,
+role("admin"),
+getActivityLogs
 )
 
 module.exports=router

@@ -90,6 +90,14 @@ type:[mongoose.Schema.Types.Mixed],
 default:[]
 },
 
+savedJobs:{
+type:[{
+type:mongoose.Schema.Types.ObjectId,
+ref:"Job"
+}],
+default:[]
+},
+
 backlogs:{
 type:Number,
 default:0,

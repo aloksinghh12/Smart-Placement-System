@@ -18,6 +18,7 @@ getMyApplications
 )
 
 const {addJob,updateJob,deleteJob}=require("../controllers/adminController")
+const { getSavedJobs, saveJob, removeSavedJob } = require('../controllers/savedJobController')
 const role=require("../middleware/roleMiddleware")
 
 router.get(
@@ -51,6 +52,27 @@ router.get(
 "/mine",
 auth,
 getMyApplications
+)
+
+router.get(
+"/saved",
+auth,
+role("student"),
+getSavedJobs
+)
+
+router.post(
+"/:id/save",
+auth,
+role("student"),
+saveJob
+)
+
+router.delete(
+"/:id/save",
+auth,
+role("student"),
+removeSavedJob
 )
 
 router.post(
