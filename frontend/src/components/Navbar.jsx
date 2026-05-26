@@ -9,12 +9,12 @@ export default function Navbar() {
   const { connected } = useNotifications()
 
   return (
-    <header className="sticky top-0 z-30 border-b backdrop-blur-xl" style={{ backgroundColor: 'var(--brand-card)', borderColor: 'var(--brand-border)' }}>
-      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:py-4">
+    <header className="sticky top-0 z-30 border-b backdrop-blur-xl" style={{ backgroundColor: 'color-mix(in srgb, var(--brand-card) 94%, transparent)', borderColor: 'var(--brand-border)' }}>
+      <div className="page-content flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:justify-between lg:py-4">
         <div className="flex items-start justify-between gap-4 lg:block">
           <p className="label">Smart Placement</p>
-          <h1 className="text-lg font-semibold text-slate-900 sm:text-xl">Placement Management System</h1>
-          <p className="mt-1 text-xs text-slate-500">{connected ? 'Realtime alerts active' : 'Realtime alerts reconnecting'}</p>
+          <h1 className="text-lg font-semibold sm:text-xl" style={{ color: 'var(--brand-text)' }}>Placement Management System</h1>
+          <p className="status-copy mt-1">{connected ? 'Realtime alerts active' : 'Realtime alerts reconnecting'}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 lg:justify-end">
           <NotificationBell />

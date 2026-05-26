@@ -3,6 +3,12 @@ const {MongoMemoryServer}=require("mongodb-memory-server")
 
 let memoryServer
 
+const canUseInMemoryFallback = () => {
+	const isProduction = process.env.NODE_ENV === 'production'
+	const isVercel = process.env.VERCEL === '1' || Boolean(process.env.VERCEL_ENV)
+	return !isProduction && !isVercel
+}
+
 const connectDB = async (uri) => {
 	// If a connection URI is provided, try connecting to it first.
 	if (uri) {
@@ -11,9 +17,17 @@ const connectDB = async (uri) => {
 			console.log('MongoDB Connected')
 			return 'atlas'
 		} catch (err) {
+			if (!canUseInMemoryFallback()) {
+				throw new Error(`MongoDB connection failed: ${err.message}`)
+			}
+
 			console.error('MongoDB connection failed, falling back to in-memory MongoDB:', err.message)
 		}
 	} else {
+		if (!canUseInMemoryFallback()) {
+			throw new Error('MONGO_URI is required in production')
+		}
+
 		console.warn('MONGO_URI not provided — starting in-memory MongoDB for development')
 	}
 

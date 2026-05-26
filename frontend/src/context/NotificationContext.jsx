@@ -4,7 +4,7 @@ import { useAuth } from './AuthContext'
 
 const NotificationContext = createContext(null)
 
-const getApiBase = () => import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+const getApiBase = () => import.meta.env.VITE_API_URL || (typeof window !== 'undefined' ? '/api' : 'http://localhost:5000/api')
 
 const getSocketBase = () => getApiBase().replace(/\/api\/?$/, '')
 

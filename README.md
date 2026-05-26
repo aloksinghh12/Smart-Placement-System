@@ -2,6 +2,32 @@
 
 Smart Placement Management System is a production-oriented MERN platform for campus placement operations. It supports students, admins, recruiters, placement drives, interviews, job applications, saved jobs, audit logging, realtime notifications, dark mode, and offline-ready PWA support.
 
+## Quick Deploy
+
+If you are pushing this project to GitHub and deploying on Vercel, use these production values:
+
+### Backend Vercel env vars
+
+```bash
+MONGO_URI=mongodb+srv://<username>:<password>@smart-placement-system.wk1bygk.mongodb.net/smart_placement?retryWrites=true&w=majority&appName=smart-placement-system
+JWT_SECRET=<production-access-secret>
+JWT_REFRESH_SECRET=<production-refresh-secret>
+NODE_ENV=production
+FRONTEND_URL=https://smart-placement-system-umber.vercel.app
+```
+
+### Frontend Vercel env vars
+
+```bash
+VITE_API_URL=https://smart-placement-backend.vercel.app/api
+```
+
+### Required deployment files
+
+- Keep [frontend/vercel.json](frontend/vercel.json) so `/login` and `/register` work with React Router.
+- Keep [backend/vercel.json](backend/vercel.json) pointed at `server.js`.
+- Redeploy backend first, then frontend, after any env change.
+
 ## Overview
 
 The application is split into a React/Vite frontend and an Express/MongoDB backend. Authentication uses JWT access and refresh tokens with secure cookies, and role-based routing keeps student and admin workflows separated while sharing the same database.
@@ -146,8 +172,11 @@ DEFAULT_ADMIN_PASSWORD=Admin@1234
 For deployment, also set:
 
 ```bash
-CLIENT_URL=https://your-frontend-domain
-VERCEL_URL=your-vercel-app.vercel.app
+MONGO_URI=mongodb+srv://<username>:<password>@smart-placement-system.wk1bygk.mongodb.net/smart_placement?retryWrites=true&w=majority&appName=smart-placement-system
+JWT_SECRET=<production-access-secret>
+JWT_REFRESH_SECRET=<production-refresh-secret>
+NODE_ENV=production
+FRONTEND_URL=https://smart-placement-system-umber.vercel.app
 ```
 
 ### 3. Configure frontend environment
@@ -158,7 +187,11 @@ Create `frontend/.env` with:
 VITE_API_URL=http://localhost:5000/api
 ```
 
-For production, point `VITE_API_URL` to the deployed backend API.
+For production, set:
+
+```bash
+VITE_API_URL=https://smart-placement-backend.vercel.app/api
+```
 
 ### 4. Run locally
 
@@ -265,15 +298,31 @@ Add screenshots here when preparing the final project report:
 
 ### Frontend on Vercel
 
-1. Set `VITE_API_URL` to the deployed backend API URL.
+1. Set `VITE_API_URL=https://smart-placement-backend.vercel.app/api`.
 2. Deploy the `frontend` folder.
-3. Ensure the service worker and manifest are included in the build output.
+3. Keep `frontend/vercel.json` with the SPA rewrite so routes like `/login` and `/register` work.
 
 ### Backend
 
 1. Provide `MONGO_URI`, `JWT_SECRET`, and `JWT_REFRESH_SECRET`.
-2. Set `FRONTEND_URL` or `CLIENT_URL` to the deployed frontend origin.
+2. Set `FRONTEND_URL=https://smart-placement-system-umber.vercel.app`.
 3. Keep `NODE_ENV=production` so cookies are set correctly.
+4. Ensure MongoDB Atlas Network Access allows Vercel by keeping `0.0.0.0/0` enabled during deployment testing.
+
+### Final Production URLs
+
+- Frontend: https://smart-placement-system-umber.vercel.app
+- Login page: https://smart-placement-system-umber.vercel.app/login
+- Register page: https://smart-placement-system-umber.vercel.app/register
+- Backend API: https://smart-placement-backend.vercel.app/api
+
+### Stability Checklist
+
+1. Do not change the deployed frontend/backend URLs unless you redeploy both sides.
+2. Do not remove the frontend SPA rewrite in `frontend/vercel.json`.
+3. Keep the MongoDB Atlas user password in sync with `MONGO_URI`.
+4. Redeploy backend first, then frontend, after any env change.
+5. If registration fails again, check Vercel backend logs before changing code.
 
 ## Viva Explanation
 

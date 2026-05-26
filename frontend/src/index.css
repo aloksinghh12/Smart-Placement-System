@@ -114,7 +114,8 @@ a {
 
 @layer components {
   .glass-panel {
-    @apply rounded-3xl border backdrop-blur-xl;
+    @apply rounded-[2rem] border backdrop-blur-xl;
+    padding: clamp(1.25rem, 1.6vw, 1.5rem) !important;
     background: var(--brand-card);
     border-color: var(--brand-border);
     box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
@@ -313,7 +314,8 @@ a {
   }
 
   .section-card {
-    @apply rounded-3xl border p-6;
+    @apply rounded-[2rem] border;
+    padding: clamp(1.25rem, 1.6vw, 1.5rem) !important;
     background: var(--brand-card);
     border-color: var(--brand-border);
     box-shadow: 0 16px 34px rgba(15, 23, 42, 0.06);
@@ -334,10 +336,81 @@ a {
     border-color: var(--brand-border);
     color: var(--brand-muted);
   }
+
+  .page-content {
+    @apply mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10;
+  }
+
+  .page-section {
+    @apply space-y-4 rounded-[2rem] border;
+    padding: clamp(1.25rem, 1.7vw, 2rem) !important;
+    background: var(--brand-card);
+    border-color: var(--brand-border);
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+  }
+
+  .page-title {
+    @apply text-[clamp(1.8rem,2.8vw,2.8rem)] font-semibold tracking-[-0.03em];
+    color: var(--brand-text);
+  }
+
+  .page-subtitle {
+    @apply max-w-3xl text-[15px] sm:text-base;
+    color: var(--brand-muted);
+  }
+
+  .section-heading {
+    @apply text-xl font-semibold tracking-tight sm:text-2xl;
+    color: var(--brand-text);
+  }
+
+  .muted-text {
+    color: var(--brand-muted);
+  }
+
+  .surface-card {
+    @apply rounded-2xl border;
+    padding: clamp(1rem, 1.25vw, 1.25rem) !important;
+    background: var(--brand-card);
+    border-color: var(--brand-border);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+  }
+
+  .surface-card-compact {
+    @apply rounded-2xl border;
+    padding: clamp(0.875rem, 1.05vw, 1rem) !important;
+    background: var(--brand-card);
+    border-color: var(--brand-border);
+  }
+
+  .status-copy {
+    @apply text-sm;
+    color: var(--brand-muted);
+  }
 }
 
 :root[data-theme='dark'] .bg-slate-50 {
   background-color: #0f172a !important;
+}
+
+:root[data-theme='dark'] .text-slate-900,
+:root[data-theme='dark'] .text-slate-800,
+:root[data-theme='dark'] .text-slate-700,
+:root[data-theme='dark'] .text-slate-600,
+:root[data-theme='dark'] .text-slate-500,
+:root[data-theme='dark'] .text-slate-400 {
+  color: var(--brand-text) !important;
+}
+
+:root[data-theme='dark'] .border-slate-200,
+:root[data-theme='dark'] .border-slate-300 {
+  border-color: var(--brand-border) !important;
+}
+
+:root[data-theme='dark'] .bg-white,
+:root[data-theme='dark'] .bg-slate-100,
+:root[data-theme='dark'] .bg-slate-50 {
+  background-color: var(--brand-card) !important;
 }
 
 :root[data-theme='dark'] .bg-white {

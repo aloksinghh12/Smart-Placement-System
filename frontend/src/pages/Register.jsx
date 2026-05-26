@@ -99,27 +99,27 @@ export default function Register() {
   }
 
   return (
-    <main className="mx-auto grid min-h-screen max-w-7xl place-items-center px-4 py-12 sm:px-6 lg:px-8 bg-slate-50">
-      <form onSubmit={handleSubmit} className="glass-panel w-full max-w-xl space-y-5 p-8 sm:p-10">
+    <main className="page-shell grid min-h-screen place-items-center px-4 py-8 sm:px-6 lg:px-8">
+      <form onSubmit={handleSubmit} className="page-section w-full max-w-xl space-y-5">
         <div>
           <p className="label">Student registration</p>
-          <h1 className="mt-2 text-3xl font-bold text-slate-900">Create your account</h1>
-          <p className="mt-2 text-sm text-slate-500">* Required</p>
+          <h1 className="page-title mt-2 text-3xl font-bold">Create your account</h1>
+          <p className="mt-2 text-sm" style={{ color: 'var(--brand-muted)' }}>* Required</p>
         </div>
 
-        <label className="block text-sm text-slate-700">
+        <label className="block text-sm" style={{ color: 'var(--brand-text)' }}>
           Full name *
           <input name="name" value={name} onChange={(e) => setName(e.target.value)} onBlur={validateForm} className="input-field mt-2" aria-invalid={Boolean(fieldErrors.name)} required autoComplete="name" />
           {fieldErrors.name ? <p className="mt-1 text-xs text-rose-600">{fieldErrors.name}</p> : null}
         </label>
 
-        <label className="block text-sm text-slate-700">
+        <label className="block text-sm" style={{ color: 'var(--brand-text)' }}>
           Email *
           <input name="email" value={email} onChange={(e) => setEmail(e.target.value)} onBlur={validateForm} type="email" className="input-field mt-2" aria-invalid={Boolean(fieldErrors.email)} required autoComplete="email" />
           {fieldErrors.email ? <p className="mt-1 text-xs text-rose-600">{fieldErrors.email}</p> : null}
         </label>
 
-        <label className="block text-sm text-slate-700">
+        <label className="block text-sm" style={{ color: 'var(--brand-text)' }}>
           Password *
           <div className="relative mt-2">
             <input name="password" value={password} onChange={(e) => setPassword(e.target.value)} onBlur={validateForm} type={showPassword ? 'text' : 'password'} className="input-field pr-16" aria-invalid={Boolean(fieldErrors.password)} autoComplete="new-password" required aria-describedby="password-requirements" />
@@ -135,10 +135,10 @@ export default function Register() {
           {fieldErrors.password ? <p className="mt-1 text-xs text-rose-600">{fieldErrors.password}</p> : null}
         </label>
 
-        <div id="password-requirements" className="rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
+        <div id="password-requirements" className="surface-card-compact p-3 sm:p-4">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm font-semibold text-slate-900">Password requirements</p>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">{passwordStrength}</p>
+            <p className="text-sm font-semibold" style={{ color: 'var(--brand-text)' }}>Password requirements</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: 'var(--brand-muted)' }}>{passwordStrength}</p>
           </div>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {passwordStatus.map((rule) => (
@@ -157,31 +157,31 @@ export default function Register() {
           </div>
         </div>
 
-        <label className="block text-sm text-slate-700">
+        <label className="block text-sm" style={{ color: 'var(--brand-text)' }}>
           College Name *
           <input name="college" value={college} onChange={(e) => setCollege(e.target.value)} onBlur={validateForm} className="input-field mt-2" aria-invalid={Boolean(fieldErrors.college)} required autoComplete="organization" />
           {fieldErrors.college ? <p className="mt-1 text-xs text-rose-600">{fieldErrors.college}</p> : null}
         </label>
 
-        <label className="block text-sm text-slate-700">
+        <label className="block text-sm" style={{ color: 'var(--brand-text)' }}>
           Branch *
           <input name="branch" value={branch} onChange={(e) => setBranch(e.target.value)} onBlur={validateForm} className="input-field mt-2" aria-invalid={Boolean(fieldErrors.branch)} required />
           {fieldErrors.branch ? <p className="mt-1 text-xs text-rose-600">{fieldErrors.branch}</p> : null}
         </label>
 
-        <label className="block text-sm text-slate-700">
+        <label className="block text-sm" style={{ color: 'var(--brand-text)' }}>
           Skills *
           <input name="skills" value={skills} onChange={(e) => setSkills(e.target.value)} onBlur={validateForm} className="input-field mt-2" aria-invalid={Boolean(fieldErrors.skills)} placeholder="JavaScript, React, SQL" required />
           {fieldErrors.skills ? <p className="mt-1 text-xs text-rose-600">{fieldErrors.skills}</p> : <p className="mt-1 text-xs text-slate-500">Comma separated skills</p>}
         </label>
 
-        <label className="block text-sm text-slate-700">
+        <label className="block text-sm" style={{ color: 'var(--brand-text)' }}>
           Phone
           <input name="phone" value={phone} onChange={(e) => setPhone(e.target.value)} className="input-field mt-2" inputMode="tel" autoComplete="tel" />
           <p className="mt-1 text-xs text-slate-500">Optional</p>
         </label>
 
-        <label className="block text-sm text-slate-700">
+        <label className="block text-sm" style={{ color: 'var(--brand-text)' }}>
           Profile image URL
           <input name="profileImage" value={profileImage} onChange={(e) => setProfileImage(e.target.value)} className="input-field mt-2" type="url" autoComplete="url" />
           <p className="mt-1 text-xs text-slate-500">Optional</p>
@@ -194,9 +194,9 @@ export default function Register() {
           {loading ? 'Registering...' : 'Register'}
         </button>
 
-        <p className="text-sm text-slate-600">
+        <p className="text-sm" style={{ color: 'var(--brand-muted)' }}>
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-[#1a365d] hover:text-[#274b7b]">
+          <Link to="/login" className="font-semibold" style={{ color: 'var(--brand-primary)' }}>
             Login here
           </Link>
         </p>

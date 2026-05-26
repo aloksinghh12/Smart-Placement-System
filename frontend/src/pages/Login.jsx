@@ -122,7 +122,7 @@ export default function Login() {
 
             <label className="login-field-label">
               Login role
-              <select value={roleHint} onChange={(e) => setRoleHint(e.target.value)} className="input-field mt-2 bg-slate-800/70 text-slate-100" aria-label="Select account type">
+              <select value={roleHint} onChange={(e) => setRoleHint(e.target.value)} className="input-field mt-2 bg-[rgba(255,255,255,0.04)] text-slate-100" aria-label="Select account type">
                 <option value="student">Student</option>
                 <option value="admin">Admin</option>
               </select>
@@ -130,13 +130,13 @@ export default function Login() {
 
             <label className="login-field-label">
               Email
-              <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" className="input-field mt-2 bg-slate-800/70 text-slate-100 placeholder:text-slate-400" placeholder="student@example.com" required autoComplete="email" />
+              <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" className="input-field mt-2 bg-[rgba(255,255,255,0.04)] text-slate-100 placeholder:text-slate-400" placeholder="student@example.com" required autoComplete="email" />
             </label>
 
             <label className="login-field-label">
               Password
               <div className="relative mt-2">
-                <input value={password} onChange={(e) => setPassword(e.target.value)} type={showPassword ? 'text' : 'password'} className="input-field pr-16 bg-slate-800/70 text-slate-100 placeholder:text-slate-400" placeholder="Enter your password" autoComplete="current-password" required />
+                <input value={password} onChange={(e) => setPassword(e.target.value)} type={showPassword ? 'text' : 'password'} className="input-field pr-16 bg-[rgba(255,255,255,0.04)] text-slate-100 placeholder:text-slate-400" placeholder="Enter your password" autoComplete="current-password" required />
                 <button
                   type="button"
                   className="absolute inset-y-0 right-3 my-auto rounded-full px-2 text-slate-300 hover:text-white"
@@ -161,7 +161,7 @@ export default function Login() {
             <div className="space-y-2">
               <label className="login-support-text block">
                 Forgot password email
-                <input value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)} type="email" className="input-field mt-2 bg-slate-800/70 text-slate-100 placeholder:text-slate-400" placeholder="you@example.com" />
+                <input value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)} type="email" className="input-field mt-2 bg-[rgba(255,255,255,0.04)] text-slate-100 placeholder:text-slate-400" placeholder="you@example.com" />
               </label>
               {forgotMessage ? <p className="text-sm text-slate-300">{forgotMessage}</p> : null}
             </div>

@@ -35,14 +35,14 @@ export default function Sidebar() {
   const links = user?.role === 'admin' ? adminLinks : studentLinks
 
   return (
-    <aside className="glass-panel h-fit w-full shrink-0 p-4 lg:w-[280px]" aria-label="Main navigation">
-      <div className="mb-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+    <aside className="section-card h-fit w-full shrink-0 lg:w-[280px]" aria-label="Main navigation">
+      <div className="surface-card-compact mb-4">
         <p className="label">Logged in as</p>
-        <h2 className="mt-1 break-words text-lg font-semibold text-slate-900 sm:text-xl">{user?.name}</h2>
-        <p className="break-words text-sm text-slate-600">{user?.email}</p>
+        <h2 className="mt-1 break-words text-lg font-semibold sm:text-xl" style={{ color: 'var(--brand-text)' }}>{user?.name}</h2>
+        <p className="break-words text-sm" style={{ color: 'var(--brand-muted)' }}>{user?.email}</p>
       </div>
       <div className="mb-3 flex items-center justify-between lg:hidden">
-        <p className="text-sm font-semibold text-slate-700">Navigation</p>
+        <p className="text-sm font-semibold" style={{ color: 'var(--brand-text)' }}>Navigation</p>
         <button type="button" className="btn-secondary px-3 py-2 text-sm" onClick={() => setExpanded((current) => !current)} aria-expanded={expanded}>
           {expanded ? 'Hide' : 'Show'}
         </button>

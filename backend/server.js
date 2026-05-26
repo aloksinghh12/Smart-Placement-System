@@ -22,7 +22,7 @@ dotenv.config({path:path.join(__dirname,".env")})
 const connectDB=require("./config/db")
 const User=require("./models/User")
 
-if (!process.env.MONGO_URI) {
+if (!process.env.MONGO_URI && process.env.NODE_ENV !== 'production') {
 	console.warn('Warning: MONGO_URI is not defined in backend/.env — in-memory MongoDB will be used for development')
 }
 
@@ -55,12 +55,48 @@ const app=express()
 app.disable("x-powered-by")
 app.set("trust proxy",1)
 
+const normalizeOrigin = (value) => {
+	if (!value) return null
+	if (/^https?:\/\//i.test(value)) return value
+	return `https://${value}`
+}
+
+const isAllowedOrigin = (origin) => {
+	if (!origin) return true
+
+	if (allowedOrigins.includes(origin)) return true
+
+	try {
+		const parsed = new URL(origin)
+		return parsed.hostname.endsWith('.vercel.app') || parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1'
+	} catch (error) {
+		return false
+	}
+
+}
+
 const allowedOrigins=[
-process.env.FRONTEND_URL||"http://localhost:5173",
+	normalizeOrigin(process.env.FRONTEND_URL)||"http://localhost:5173",
 "http://127.0.0.1:5173",
-process.env.CLIENT_URL,
-process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null
+	normalizeOrigin(process.env.CLIENT_URL),
+	normalizeOrigin(process.env.VERCEL_URL),
+	normalizeOrigin(process.env.VERCEL_BRANCH_URL)
 ].filter(Boolean)
+
+let bootstrapPromise
+const bootstrap = async () => {
+	if (!bootstrapPromise) {
+		bootstrapPromise = (async () => {
+			await connectDB(process.env.MONGO_URI)
+			await ensureDefaultAdmin()
+		})().catch((error) => {
+			bootstrapPromise = undefined
+			throw error
+		})
+	}
+
+	return bootstrapPromise
+}
 
 app.use(helmet())
 app.use(compression())
@@ -72,7 +108,7 @@ app.use(hpp())
 app.use(xss())
 app.use(cors({
 origin:(origin,cb)=>{
-if(!origin||allowedOrigins.includes(origin)){
+if(isAllowedOrigin(origin)){
 return cb(null,true)
 }
 return cb(new Error("Not allowed by CORS"))
@@ -81,6 +117,16 @@ credentials:true,
 methods:["GET","POST","PUT","PATCH","DELETE","OPTIONS"],
 allowedHeaders:["Content-Type","Authorization"]
 }))
+
+app.use(async (req, res, next) => {
+	try {
+		await bootstrap()
+		next()
+	} catch (error) {
+		next(error)
+	}
+})
+
 app.use('/api', apiLimiter)
 app.use("/uploads",express.static(path.join(__dirname,"uploads")))
 
@@ -156,8 +202,7 @@ const DEFAULT_PORT = Number(process.env.PORT) || 5000
 const MAX_PORT_RETRIES = 10
 
 const startServer = async () => {
-	await connectDB(process.env.MONGO_URI)
-	await ensureDefaultAdmin()
+	await bootstrap()
 
 	let port = DEFAULT_PORT
 	let attempts = 0
@@ -193,7 +238,11 @@ const startServer = async () => {
 	listen()
 }
 
-startServer().catch((error) => {
-	console.error("Unable to start server:", error.message)
-	process.exit(1)
-})
+if (require.main === module) {
+	startServer().catch((error) => {
+		console.error("Unable to start server:", error.message)
+		process.exit(1)
+	})
+}
+
+module.exports = app
