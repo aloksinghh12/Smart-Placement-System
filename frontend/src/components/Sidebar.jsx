@@ -2,8 +2,7 @@ import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
-const linkStyle = ({ isActive }) =>
-  `rounded-2xl px-4 py-3 text-sm font-medium transition ${isActive ? 'bg-[#1a365d] text-white' : 'text-slate-700 hover:bg-slate-100'}`
+const linkStyle = ({ isActive }) => (isActive ? 'nav-pill nav-pill-active' : 'nav-pill')
 
 export default function Sidebar() {
   const { user } = useAuth()

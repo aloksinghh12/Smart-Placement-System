@@ -37,19 +37,19 @@ export default function EventCalendar() {
   }, [drives])
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="page-shell">
       <Navbar />
       <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:px-8">
         <Sidebar />
         <section className="flex-1 space-y-6">
-          <div className="glass-panel p-6">
+          <div className="section-card">
             <p className="label">Placement calendar</p>
-            <h1 className="mt-2 text-3xl font-bold text-slate-900">Upcoming placement events</h1>
+            <h1 className="mt-2 text-[clamp(1.75rem,2.4vw,2.5rem)] font-semibold text-slate-900">Upcoming placement events</h1>
             <p className="mt-3 max-w-3xl text-slate-600">Track placement drives and important dates in one place so nothing slips through.</p>
             {error ? <p className="mt-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p> : null}
           </div>
 
-          <div className="glass-panel p-6">
+          <div className="section-card">
             <div className="flex items-center justify-between gap-4">
               <h2 className="text-xl font-semibold text-slate-900">Drive timeline</h2>
               <span className="chip">{upcomingEvents.length} events</span>
@@ -58,14 +58,14 @@ export default function EventCalendar() {
             <div className="mt-5 space-y-4">
               {loading ? (
                 Array.from({ length: 3 }).map((_, index) => (
-                  <div key={index} className="rounded-3xl border border-slate-200 bg-slate-100 p-5 animate-pulse">
+                  <div key={index} className="loading-state animate-pulse">
                     <div className="h-4 w-32 rounded bg-slate-200" />
                     <div className="mt-4 h-6 w-48 rounded bg-slate-200" />
                     <div className="mt-4 h-12 rounded-2xl bg-slate-200" />
                   </div>
                 ))
               ) : upcomingEvents.length === 0 ? (
-                <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5 text-slate-600">No placement events have been scheduled yet.</div>
+                <div className="empty-state">No placement events have been scheduled yet.</div>
               ) : (
                 upcomingEvents.map((drive) => (
                   <article key={drive._id} className="rounded-3xl border border-slate-200 bg-slate-50 p-5">

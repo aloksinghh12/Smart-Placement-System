@@ -5,7 +5,11 @@ export default function ProtectedRoute({ children, allowedRoles }) {
   const { user, loading } = useAuth()
 
   if (loading) {
-    return <div className="grid min-h-screen place-items-center text-slate-100">Loading...</div>
+    return (
+      <div className="grid min-h-screen place-items-center px-4">
+        <div className="glass-panel px-6 py-4 text-sm font-semibold text-slate-700">Loading session...</div>
+      </div>
+    )
   }
 
   if (!user) {

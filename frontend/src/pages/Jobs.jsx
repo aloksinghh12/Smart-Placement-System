@@ -67,20 +67,20 @@ export default function Jobs() {
   const savedJobIds = new Set(savedJobs.map((job) => job._id))
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="page-shell">
       <Navbar />
       <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:px-8">
         <Sidebar />
         <section className="flex-1 space-y-6">
-          <div className="glass-panel p-6">
+          <div className="section-card">
             <p className="label">Job portal</p>
-            <h1 className="mt-2 text-3xl font-bold text-slate-900">Search and apply for jobs</h1>
+            <h1 className="mt-2 text-[clamp(1.75rem,2.4vw,2.5rem)] font-semibold text-slate-900">Search and apply for jobs</h1>
             <div className="mt-5 grid gap-3 md:grid-cols-3">
               <input className="input-field" placeholder="Search title or company" value={search} onChange={(e) => setSearch(e.target.value)} />
               <input className="input-field" placeholder="Filter by skill" value={skill} onChange={(e) => setSkill(e.target.value)} />
               <input className="input-field" placeholder="Location" value={location} onChange={(e) => setLocation(e.target.value)} />
             </div>
-            <div className="mt-4 flex gap-3">
+            <div className="mt-4 flex flex-wrap gap-3">
               <button className="btn-primary" onClick={loadData}>
                 Search
               </button>
@@ -112,7 +112,7 @@ export default function Jobs() {
                 </div>
               ))
             ) : jobs.length === 0 ? (
-              <div className="glass-panel p-6 text-slate-600">No matching jobs found. Try adjusting your filters.</div>
+              <div className="empty-state">No matching jobs found. Try adjusting your filters.</div>
             ) : (
               jobs.map((job) => (
                 <JobCard

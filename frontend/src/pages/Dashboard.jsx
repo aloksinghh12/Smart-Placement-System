@@ -36,14 +36,14 @@ export default function Dashboard() {
   ]
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="page-shell">
       <Navbar />
       <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:px-8">
         <Sidebar />
         <section className="flex-1 space-y-6">
           <div className="glass-panel p-6 sm:p-8">
             <p className="label">Student dashboard</p>
-            <h1 className="mt-2 text-3xl font-bold text-slate-900">Placement overview</h1>
+            <h1 className="mt-2 text-[clamp(1.75rem,2.4vw,2.5rem)] font-semibold text-slate-900">Placement overview</h1>
             <p className="mt-3 max-w-3xl text-slate-600">
               Track your placement journey, monitor application status, and keep your profile ready for recruiters.
             </p>

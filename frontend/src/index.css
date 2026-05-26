@@ -27,6 +27,10 @@
   --brand-muted: #cbd5e1;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 html,
 body,
 #root {
@@ -38,8 +42,8 @@ body {
   color: var(--brand-text);
   font-family: 'Inter', sans-serif;
   background:
-    radial-gradient(circle at top left, rgba(26, 54, 93, 0.08), transparent 28%),
-    radial-gradient(circle at top right, rgba(192, 146, 48, 0.1), transparent 24%),
+    radial-gradient(circle at top left, rgba(26, 54, 93, 0.06), transparent 26%),
+    radial-gradient(circle at top right, rgba(192, 146, 48, 0.05), transparent 22%),
     var(--brand-bg);
   min-height: 100vh;
   transition: background-color 220ms ease, color 220ms ease;
@@ -52,7 +56,7 @@ body::before {
   pointer-events: none;
   background-image: linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
   background-size: 42px 42px;
-  opacity: 0.28;
+  opacity: 0.18;
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent 86%);
 }
 
@@ -62,6 +66,33 @@ body::before {
 
 * {
   box-sizing: border-box;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--brand-text);
+}
+
+p,
+li,
+label {
+  line-height: 1.6;
 }
 
 button,
@@ -83,9 +114,10 @@ a {
 
 @layer components {
   .glass-panel {
-    @apply rounded-3xl border shadow-lg backdrop-blur-xl;
+    @apply rounded-3xl border backdrop-blur-xl;
     background: var(--brand-card);
     border-color: var(--brand-border);
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
   }
 
   .section-title {
@@ -99,7 +131,7 @@ a {
   }
 
   .input-field {
-    @apply w-full rounded-2xl border px-4 py-3 outline-none transition placeholder:text-slate-400;
+    @apply w-full rounded-2xl border px-4 py-3 text-[15px] outline-none transition placeholder:text-slate-400 sm:text-base;
     background: var(--brand-card);
     border-color: var(--brand-border);
     color: var(--brand-text);
@@ -111,15 +143,23 @@ a {
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-2xl px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg;
-    background: linear-gradient(135deg, var(--brand-primary), #274b7b);
+    @apply inline-flex items-center justify-center rounded-2xl px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 sm:text-base;
+    background: var(--brand-primary);
+  }
+
+  .btn-primary:hover {
+    background: #274b7b;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-2xl border px-5 py-3 text-sm font-semibold transition hover:-translate-y-0.5;
-    border-color: rgba(192, 146, 48, 0.28);
+    @apply inline-flex items-center justify-center rounded-2xl border px-5 py-3 text-sm font-semibold transition hover:-translate-y-0.5 sm:text-base;
+    border-color: rgba(192, 146, 48, 0.32);
     background: rgba(192, 146, 48, 0.12);
     color: var(--brand-primary);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(192, 146, 48, 0.18);
   }
 
   .chip {
@@ -129,8 +169,170 @@ a {
     color: var(--brand-primary);
   }
 
+  .nav-pill {
+    @apply rounded-2xl px-4 py-3 text-sm font-medium transition;
+    color: var(--brand-text);
+  }
+
+  .nav-pill:hover {
+    background: rgba(192, 146, 48, 0.12);
+    color: var(--brand-primary);
+  }
+
+  .nav-pill-active {
+    background: var(--brand-primary);
+    color: #ffffff;
+    box-shadow: 0 12px 26px rgba(26, 54, 93, 0.18);
+  }
+
+  .soft-surface {
+    background: rgba(192, 146, 48, 0.1);
+    border: 1px solid rgba(192, 146, 48, 0.24);
+    color: var(--brand-text);
+  }
+
   .brand-hero {
-    background: linear-gradient(135deg, rgba(26,54,93,0.06), rgba(192,146,48,0.08));
+    background: linear-gradient(135deg, rgba(26, 54, 93, 0.06), rgba(192, 146, 48, 0.07));
+  }
+
+  .login-shell {
+    @apply min-h-screen px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10;
+    background:
+      radial-gradient(circle at top left, rgba(192, 146, 48, 0.12), transparent 24%),
+      radial-gradient(circle at bottom right, rgba(26, 54, 93, 0.12), transparent 26%),
+      var(--brand-bg);
+  }
+
+  .login-grid {
+    @apply mx-auto grid w-full max-w-7xl gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8;
+  }
+
+  .login-hero {
+    @apply relative overflow-hidden rounded-[2rem] border p-6 text-white shadow-[0_28px_60px_rgba(15,23,42,0.24)] sm:p-8 lg:min-h-[calc(100vh-5rem)] lg:p-10;
+    background:
+      linear-gradient(135deg, rgba(26, 54, 93, 0.98) 0%, rgba(15, 23, 42, 0.98) 100%),
+      #0f172a;
+    border-color: rgba(192, 146, 48, 0.28);
+  }
+
+  .login-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at top right, rgba(192, 146, 48, 0.16), transparent 30%),
+      radial-gradient(circle at bottom left, rgba(255, 255, 255, 0.08), transparent 30%);
+    pointer-events: none;
+  }
+
+  .login-hero > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .login-hero-kicker {
+    @apply text-xs font-semibold uppercase tracking-[0.36em];
+    color: #e8effa;
+  }
+
+  .login-hero-title {
+    @apply text-[clamp(2.5rem,4.8vw,4.4rem)] font-semibold leading-[0.96] tracking-[-0.04em] text-white;
+  }
+
+  .login-hero-copy {
+    @apply max-w-2xl text-[clamp(1rem,1.2vw,1.125rem)] leading-8 text-slate-200;
+  }
+
+  .login-pills {
+    @apply flex flex-wrap gap-3;
+  }
+
+  .login-pill {
+    @apply inline-flex items-center rounded-full border px-4 py-2 text-sm font-medium;
+    border-color: rgba(192, 146, 48, 0.42);
+    background: rgba(15, 23, 42, 0.25);
+    color: #f8fafc;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+  }
+
+  .login-card {
+    @apply flex w-full max-w-[500px] items-center justify-self-center rounded-[2rem] border p-5 shadow-[0_28px_60px_rgba(15,23,42,0.14)] sm:p-7 lg:min-h-[calc(100vh-5rem)];
+    background: #1e293b;
+    border-color: rgba(192, 146, 48, 0.2);
+  }
+
+  .login-card-inner {
+    @apply w-full space-y-5;
+  }
+
+  .login-heading {
+    @apply text-[clamp(1.75rem,2.8vw,2.4rem)] font-semibold tracking-[-0.03em] text-white;
+  }
+
+  .login-subheading {
+    @apply text-sm text-slate-300;
+  }
+
+  .login-field-label {
+    @apply block text-sm font-medium text-slate-100;
+  }
+
+  .login-support-text {
+    @apply text-xs text-slate-400;
+  }
+
+  .login-split-button {
+    @apply inline-flex items-center justify-center rounded-2xl px-5 py-3 text-[15px] font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 sm:text-base;
+    background: var(--brand-primary);
+  }
+
+  .login-split-button:hover {
+    background: var(--brand-accent);
+  }
+
+  .login-link {
+    color: #cbd5e1;
+  }
+
+  .login-link:hover {
+    color: #ffffff;
+  }
+
+  .page-shell {
+    @apply min-h-screen;
+    background: var(--brand-bg);
+    color: var(--brand-text);
+  }
+
+  .page-header {
+    @apply space-y-3 rounded-3xl p-6 sm:p-8;
+  }
+
+  .page-grid {
+    @apply grid gap-4;
+  }
+
+  .section-card {
+    @apply rounded-3xl border p-6;
+    background: var(--brand-card);
+    border-color: var(--brand-border);
+    box-shadow: 0 16px 34px rgba(15, 23, 42, 0.06);
+  }
+
+  .empty-state,
+  .loading-state {
+    @apply rounded-3xl border p-6 text-sm sm:text-base;
+    background: var(--brand-card);
+    border-color: var(--brand-border);
+    color: var(--brand-muted);
+  }
+
+  .loading-surface,
+  .empty-state {
+    @apply rounded-3xl border px-5 py-4;
+    background: var(--brand-card);
+    border-color: var(--brand-border);
+    color: var(--brand-muted);
   }
 }
 
@@ -144,6 +346,14 @@ a {
 
 :root[data-theme='dark'] .bg-slate-100 {
   background-color: #233145 !important;
+}
+
+:root[data-theme='dark'] .bg-slate-200 {
+  background-color: #334155 !important;
+}
+
+:root[data-theme='dark'] .bg-slate-300 {
+  background-color: #475569 !important;
 }
 
 :root[data-theme='dark'] .border-slate-200,
@@ -168,6 +378,33 @@ a {
   color: var(--brand-muted) !important;
 }
 
+:root[data-theme='dark'] .text-rose-700,
+:root[data-theme='dark'] .text-rose-800 {
+  color: #fda4af !important;
+}
+
+:root[data-theme='dark'] .text-amber-700,
+:root[data-theme='dark'] .text-amber-800,
+:root[data-theme='dark'] .text-yellow-700,
+:root[data-theme='dark'] .text-yellow-800 {
+  color: #fbbf24 !important;
+}
+
+:root[data-theme='dark'] .text-emerald-700,
+:root[data-theme='dark'] .text-teal-700,
+:root[data-theme='dark'] .text-green-700 {
+  color: #6ee7b7 !important;
+}
+
+:root[data-theme='dark'] .text-red-700,
+:root[data-theme='dark'] .text-red-800 {
+  color: #fca5a5 !important;
+}
+
+:root[data-theme='dark'] .text-cyan-700 {
+  color: #7dd3fc !important;
+}
+
 :root[data-theme='dark'] .text-blue-700,
 :root[data-theme='dark'] .text-blue-800 {
   color: #7fb0ff !important;
@@ -183,6 +420,11 @@ a {
 :root[data-theme='dark'] .bg-teal-50,
 :root[data-theme='dark'] .bg-yellow-50 {
   background-color: #1e293b !important;
+}
+
+:root[data-theme='dark'] .bg-slate-50\/80,
+:root[data-theme='dark'] .bg-slate-50\/90 {
+  background-color: rgba(30, 41, 59, 0.92) !important;
 }
 
 :root[data-theme='dark'] .border-rose-200,
@@ -203,12 +445,69 @@ a {
 }
 
 :root[data-theme='dark'] .chip,
-:root[data-theme='dark'] .btn-secondary,
 :root[data-theme='dark'] .input-field {
   background: #1e293b;
   color: #f8fafc;
 }
 
+:root[data-theme='dark'] .btn-secondary {
+  background: rgba(192, 146, 48, 0.12);
+  color: #f8fafc;
+}
+
 :root[data-theme='dark'] .input-field::placeholder {
   color: #94a3b8;
+}
+
+:root[data-theme='dark'] .soft-surface,
+:root[data-theme='dark'] .loading-surface,
+:root[data-theme='dark'] .empty-state,
+:root[data-theme='dark'] .loading-state {
+  background: #1e293b;
+  color: #cbd5e1;
+}
+
+:root[data-theme='dark'] .section-card {
+  background: #1e293b;
+}
+
+:root[data-theme='dark'] .page-shell {
+  background: var(--brand-bg);
+}
+
+:root[data-theme='dark'] .nav-pill {
+  color: #dbe4f0;
+}
+
+:root[data-theme='dark'] .nav-pill:hover {
+  background: rgba(192, 146, 48, 0.14);
+  color: #f8fafc;
+}
+
+:root[data-theme='dark'] .login-shell {
+  background:
+    radial-gradient(circle at top left, rgba(192, 146, 48, 0.1), transparent 24%),
+    radial-gradient(circle at bottom right, rgba(26, 54, 93, 0.14), transparent 26%),
+    #0f172a;
+}
+
+:root[data-theme='dark'] .login-card {
+  background: #1e293b;
+}
+
+:root[data-theme='dark'] .login-support-text,
+:root[data-theme='dark'] .login-subheading {
+  color: #cbd5e1;
+}
+
+:root[data-theme='dark'] .login-field-label {
+  color: #f8fafc;
+}
+
+:root[data-theme='dark'] .login-link {
+  color: #e2e8f0;
+}
+
+:root[data-theme='dark'] .login-link:hover {
+  color: #ffffff;
 }

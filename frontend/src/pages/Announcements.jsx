@@ -24,24 +24,24 @@ export default function Announcements() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="page-shell">
       <Navbar />
       <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:px-8">
         <Sidebar />
         <section className="flex-1 space-y-6">
-          <div className="glass-panel p-6">
+          <div className="section-card">
             <p className="label">Campus announcements</p>
-            <h1 className="mt-2 text-3xl font-bold text-slate-900">Latest updates</h1>
+            <h1 className="mt-2 text-[clamp(1.75rem,2.4vw,2.5rem)] font-semibold text-slate-900">Latest updates</h1>
             {error ? <p className="mt-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p> : null}
           </div>
           <div className="grid gap-4">
             {loading ? (
               <div className="space-y-4">
-                <div className="h-28 animate-pulse rounded-3xl bg-slate-100" />
-                <div className="h-28 animate-pulse rounded-3xl bg-slate-100" />
+                <div className="loading-state h-28 animate-pulse" />
+                <div className="loading-state h-28 animate-pulse" />
               </div>
             ) : announcements.length === 0 ? (
-              <div className="glass-panel p-6 text-slate-600">No announcements yet.</div>
+              <div className="empty-state">No announcements yet.</div>
             ) : (
               announcements.map((item) => (
                 <article key={item._id} className="glass-panel p-6">

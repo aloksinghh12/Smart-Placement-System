@@ -25,14 +25,14 @@ const hrTips = [
 
 export default function InterviewPrep() {
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="page-shell">
       <Navbar />
       <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:px-8">
         <Sidebar />
         <section className="flex-1 space-y-6">
           <div className="glass-panel p-6">
             <p className="label">Interview preparation</p>
-            <h1 className="mt-2 text-3xl font-bold text-slate-900">Prepare with confidence</h1>
+            <h1 className="mt-2 text-[clamp(1.75rem,2.4vw,2.5rem)] font-semibold text-slate-900">Prepare with confidence</h1>
             <p className="mt-3 max-w-3xl text-slate-600">Use this guide to review common questions, aptitude practice, and HR-ready communication before interviews.</p>
           </div>
 

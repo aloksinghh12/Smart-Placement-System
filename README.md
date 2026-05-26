@@ -6,6 +6,19 @@ Smart Placement Management System is a production-oriented MERN platform for cam
 
 The application is split into a React/Vite frontend and an Express/MongoDB backend. Authentication uses JWT access and refresh tokens with secure cookies, and role-based routing keeps student and admin workflows separated while sharing the same database.
 
+## Brand System
+
+- Primary Royal Blue: `#1A365D`
+- Accent Gold: `#C09230`
+- Background Light: `#F8FAFC`
+- Background Dark: `#0F172A`
+- Cards Light: `#FFFFFF`
+- Cards Dark: `#1E293B`
+- Text Light: `#0F172A`
+- Text Dark: `#F8FAFC`
+
+The UI uses Inter with a consistent hierarchy, persisted light/dark mode, and shared glass-style cards, buttons, and inputs so the experience stays readable across desktop, tablet, and mobile.
+
 ## Features
 
 ### Authentication Flow
@@ -64,6 +77,7 @@ The application is split into a React/Vite frontend and an Express/MongoDB backe
 ### Platform Features
 
 - Dark mode with persisted theme
+- Brand-aligned color tokens and shared surface styles
 - PWA install support with service worker and manifest
 - Responsive layout for mobile and desktop
 - Accessibility-friendly forms, labels, and ARIA support

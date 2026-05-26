@@ -22,8 +22,8 @@ dotenv.config({path:path.join(__dirname,".env")})
 const connectDB=require("./config/db")
 const User=require("./models/User")
 
-if(!process.env.MONGO_URI){
-throw new Error("MONGO_URI is not defined in backend/.env")
+if (!process.env.MONGO_URI) {
+	console.warn('Warning: MONGO_URI is not defined in backend/.env — in-memory MongoDB will be used for development')
 }
 
 const ensureDefaultAdmin=async()=>{
@@ -152,18 +152,48 @@ const message=process.env.NODE_ENV==="production"&&status===500?"Internal server
 res.status(status).json({message})
 })
 
-const PORT=process.env.PORT||5000
+const DEFAULT_PORT = Number(process.env.PORT) || 5000
+const MAX_PORT_RETRIES = 10
 
-const startServer=async()=>{
-await connectDB(process.env.MONGO_URI)
-await ensureDefaultAdmin()
+const startServer = async () => {
+	await connectDB(process.env.MONGO_URI)
+	await ensureDefaultAdmin()
 
-server.listen(PORT,()=>{
-console.log(`Server running on port ${PORT}`)
-})
+	let port = DEFAULT_PORT
+	let attempts = 0
+
+	const listen = () => {
+		server.listen(port, () => {
+			console.log(`Server running on port ${port}`)
+		})
+	}
+
+	server.on('error', (err) => {
+		if (err && err.code === 'EADDRINUSE') {
+			attempts++
+			if (attempts <= MAX_PORT_RETRIES) {
+				console.warn(`Port ${port} in use, trying port ${port + 1}`)
+				port += 1
+				setTimeout(listen, 250)
+				return
+			}
+			console.warn(`Ports ${DEFAULT_PORT}-${port} unavailable after ${MAX_PORT_RETRIES} attempts.`)
+			console.warn('Falling back to an ephemeral port so the server can start for local development.')
+			// Try an ephemeral port assigned by the OS to avoid crashing nodemon in dev
+			server.listen(0, () => {
+				const addr = server.address()
+				console.log(`Server running on ephemeral port ${addr.port}`)
+			})
+			return
+		}
+		console.error("Server error:", err && err.message)
+		process.exit(1)
+	})
+
+	listen()
 }
 
-startServer().catch((error)=>{
-console.error("Unable to start server:",error.message)
-process.exit(1)
+startServer().catch((error) => {
+	console.error("Unable to start server:", error.message)
+	process.exit(1)
 })

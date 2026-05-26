@@ -19,7 +19,7 @@ export default function Register() {
   const [branch, setBranch] = useState('')
   const [skills, setSkills] = useState('')
   const [phone, setPhone] = useState('')
-  const [profilePicture, setProfilePicture] = useState('')
+  const [profileImage, setProfileImage] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [fieldErrors, setFieldErrors] = useState({})
   const [error, setError] = useState('')
@@ -31,17 +31,23 @@ export default function Register() {
   const passwordStatus = passwordRules.map((rule) => ({ ...rule, valid: rule.test(password) }))
   const passwordScore = passwordStatus.filter((rule) => rule.valid).length
   const passwordStrength = passwordScore <= 2 ? 'Weak' : passwordScore <= 4 ? 'Medium' : 'Strong'
+  const emailPattern = /^[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}$/
 
   const validateForm = () => {
     const nextErrors = {}
+    const trimmedName = name.trim()
+    const trimmedEmail = email.trim()
+    const trimmedCollege = college.trim()
+    const trimmedBranch = branch.trim()
+    const trimmedSkills = skills.trim()
 
-    if (!name.trim()) nextErrors.name = 'Full name is required'
-    if (!email.trim()) nextErrors.email = 'Email is required'
-    else if (!/^[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(email.trim())) nextErrors.email = 'Enter a valid email'
+    if (!trimmedName) nextErrors.name = 'Full name is required'
+    if (!trimmedEmail) nextErrors.email = 'Email is required'
+    else if (!emailPattern.test(trimmedEmail)) nextErrors.email = 'Enter a valid email'
     if (!password.trim()) nextErrors.password = 'Password is required'
-    if (!college.trim()) nextErrors.college = 'College name is required'
-    if (!branch.trim()) nextErrors.branch = 'Branch is required'
-    if (!skills.trim()) nextErrors.skills = 'Skills are required'
+    if (!trimmedCollege) nextErrors.college = 'College name is required'
+    if (!trimmedBranch) nextErrors.branch = 'Branch is required'
+    if (!trimmedSkills) nextErrors.skills = 'Skills are required'
 
     const failedPasswordRule = passwordRules.find((rule) => !rule.test(password))
     if (password.trim() && failedPasswordRule) {
@@ -66,7 +72,17 @@ export default function Register() {
     try {
       setLoading(true)
 
-      const response = await API.post('/auth/register', { name, email, password, college, branch, skills, phone, profilePicture })
+      const response = await API.post('/auth/register', {
+        name: name.trim(),
+        email: email.trim(),
+        password,
+        college: college.trim(),
+        branch: branch.trim(),
+        skills: skills.trim(),
+        phone: phone.trim(),
+        profileImage: profileImage.trim(),
+        profilePicture: profileImage.trim()
+      })
 
       if (!response.data?.user) {
         throw new Error('Unexpected registration response')
@@ -93,23 +109,23 @@ export default function Register() {
 
         <label className="block text-sm text-slate-700">
           Full name *
-          <input name="name" value={name} onChange={(e) => setName(e.target.value)} onBlur={validateForm} className="input-field mt-2" aria-invalid={Boolean(fieldErrors.name)} />
+          <input name="name" value={name} onChange={(e) => setName(e.target.value)} onBlur={validateForm} className="input-field mt-2" aria-invalid={Boolean(fieldErrors.name)} required autoComplete="name" />
           {fieldErrors.name ? <p className="mt-1 text-xs text-rose-600">{fieldErrors.name}</p> : null}
         </label>
 
         <label className="block text-sm text-slate-700">
           Email *
-          <input name="email" value={email} onChange={(e) => setEmail(e.target.value)} onBlur={validateForm} type="email" className="input-field mt-2" aria-invalid={Boolean(fieldErrors.email)} />
+          <input name="email" value={email} onChange={(e) => setEmail(e.target.value)} onBlur={validateForm} type="email" className="input-field mt-2" aria-invalid={Boolean(fieldErrors.email)} required autoComplete="email" />
           {fieldErrors.email ? <p className="mt-1 text-xs text-rose-600">{fieldErrors.email}</p> : null}
         </label>
 
         <label className="block text-sm text-slate-700">
           Password *
           <div className="relative mt-2">
-            <input name="password" value={password} onChange={(e) => setPassword(e.target.value)} onBlur={validateForm} type={showPassword ? 'text' : 'password'} className="input-field pr-16" aria-invalid={Boolean(fieldErrors.password)} autoComplete="new-password" />
+            <input name="password" value={password} onChange={(e) => setPassword(e.target.value)} onBlur={validateForm} type={showPassword ? 'text' : 'password'} className="input-field pr-16" aria-invalid={Boolean(fieldErrors.password)} autoComplete="new-password" required aria-describedby="password-requirements" />
             <button
               type="button"
-              className="absolute inset-y-0 right-3 my-auto rounded-full px-2 text-slate-500 hover:text-slate-900"
+              className="absolute inset-y-0 right-2 my-auto rounded-full px-2.5 text-xs font-semibold text-slate-500 hover:text-slate-900"
               onClick={() => setShowPassword((current) => !current)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
@@ -119,12 +135,15 @@ export default function Register() {
           {fieldErrors.password ? <p className="mt-1 text-xs text-rose-600">{fieldErrors.password}</p> : null}
         </label>
 
-        <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4">
-          <p className="text-sm font-semibold text-slate-900">Password Requirements:</p>
-          <div className="mt-3 space-y-2 text-sm">
+        <div id="password-requirements" className="rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-semibold text-slate-900">Password requirements</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">{passwordStrength}</p>
+          </div>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {passwordStatus.map((rule) => (
-              <div key={rule.key} className={`flex items-center gap-2 ${rule.valid ? 'text-emerald-700' : 'text-rose-600'}`}>
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border text-xs font-bold" aria-hidden="true">
+              <div key={rule.key} className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs sm:text-sm ${rule.valid ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-600'}`}>
+                <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border text-[10px] font-bold" aria-hidden="true">
                   {rule.valid ? '✓' : '✕'}
                 </span>
                 <span>{rule.label}</span>
@@ -132,40 +151,39 @@ export default function Register() {
             ))}
           </div>
           <div className="mt-4">
-            <div className="h-2 overflow-hidden rounded-full bg-slate-200">
+            <div className="h-2 overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
               <div className={`h-full transition-all ${passwordStrength === 'Weak' ? 'w-1/3 bg-rose-500' : passwordStrength === 'Medium' ? 'w-2/3 bg-amber-500' : 'w-full bg-emerald-600'}`} />
             </div>
-            <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">{passwordStrength}</p>
           </div>
         </div>
 
         <label className="block text-sm text-slate-700">
           College Name *
-          <input name="college" value={college} onChange={(e) => setCollege(e.target.value)} onBlur={validateForm} className="input-field mt-2" aria-invalid={Boolean(fieldErrors.college)} />
+          <input name="college" value={college} onChange={(e) => setCollege(e.target.value)} onBlur={validateForm} className="input-field mt-2" aria-invalid={Boolean(fieldErrors.college)} required autoComplete="organization" />
           {fieldErrors.college ? <p className="mt-1 text-xs text-rose-600">{fieldErrors.college}</p> : null}
         </label>
 
         <label className="block text-sm text-slate-700">
           Branch *
-          <input name="branch" value={branch} onChange={(e) => setBranch(e.target.value)} onBlur={validateForm} className="input-field mt-2" aria-invalid={Boolean(fieldErrors.branch)} />
+          <input name="branch" value={branch} onChange={(e) => setBranch(e.target.value)} onBlur={validateForm} className="input-field mt-2" aria-invalid={Boolean(fieldErrors.branch)} required />
           {fieldErrors.branch ? <p className="mt-1 text-xs text-rose-600">{fieldErrors.branch}</p> : null}
         </label>
 
         <label className="block text-sm text-slate-700">
           Skills *
-          <input name="skills" value={skills} onChange={(e) => setSkills(e.target.value)} onBlur={validateForm} className="input-field mt-2" aria-invalid={Boolean(fieldErrors.skills)} placeholder="JavaScript, React, SQL" />
+          <input name="skills" value={skills} onChange={(e) => setSkills(e.target.value)} onBlur={validateForm} className="input-field mt-2" aria-invalid={Boolean(fieldErrors.skills)} placeholder="JavaScript, React, SQL" required />
           {fieldErrors.skills ? <p className="mt-1 text-xs text-rose-600">{fieldErrors.skills}</p> : <p className="mt-1 text-xs text-slate-500">Comma separated skills</p>}
         </label>
 
         <label className="block text-sm text-slate-700">
           Phone
-          <input name="phone" value={phone} onChange={(e) => setPhone(e.target.value)} className="input-field mt-2" />
+          <input name="phone" value={phone} onChange={(e) => setPhone(e.target.value)} className="input-field mt-2" inputMode="tel" autoComplete="tel" />
           <p className="mt-1 text-xs text-slate-500">Optional</p>
         </label>
 
         <label className="block text-sm text-slate-700">
           Profile image URL
-          <input name="profilePicture" value={profilePicture} onChange={(e) => setProfilePicture(e.target.value)} className="input-field mt-2" />
+          <input name="profileImage" value={profileImage} onChange={(e) => setProfileImage(e.target.value)} className="input-field mt-2" type="url" autoComplete="url" />
           <p className="mt-1 text-xs text-slate-500">Optional</p>
         </label>
 

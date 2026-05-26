@@ -26,12 +26,13 @@ const parseList = (value) => {
 }
 
 const normalizeEmail = (email = '') => email.trim().toLowerCase()
+const cleanText = (value = '') => String(value || '').trim()
 
 const buildSafeUser = async (userId) => {
 	const user = await User.findById(userId).select('-password -refreshTokenHash')
 	return user
 		? {
-				id: user._id,
+				id: user._id.toString(),
 				name: user.name,
 				email: user.email,
 				role: user.role,
@@ -115,24 +116,30 @@ const salt=await bcrypt.genSalt(12)
 const hash=await bcrypt.hash(password,salt)
 
 const normalizedSkills=parseList(skills)
+const normalizedName=cleanText(name)
+const normalizedCollege=cleanText(college)
+const normalizedBranch=cleanText(branch)
+const normalizedPhone=cleanText(phone)
+const profilePicture=cleanText(req.body.profilePicture)
+const profileImage=cleanText(req.body.profileImage || req.body.profilePicture)
 
 let user
 try {
 	user=await User.create({
-	name,
+	name:normalizedName,
 	email:normalizedEmail,
 	password:hash,
 	role:"student",
-	college:college||"",
-	branch:branch||"",
+	college:normalizedCollege,
+	branch:normalizedBranch,
 	skills:normalizedSkills,
-	phone:phone||"",
-	profilePicture:req.body.profilePicture||"",
-	profileImage:req.body.profileImage||req.body.profilePicture||""
+	phone:normalizedPhone,
+	profilePicture,
+	profileImage
 	})
 	await Student.create({
 	userId:user._id,
-	phone:phone||"",
+	phone:normalizedPhone,
 	skills:normalizedSkills,
 	education:[]
 	})

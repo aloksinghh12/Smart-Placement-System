@@ -2,8 +2,26 @@ import axios from 'axios'
 
 const API_URL = import.meta.env.VITE_API_URL
 
+const resolveApiBaseUrl = () => {
+  if (API_URL) {
+    return API_URL
+  }
+
+  if (typeof window !== 'undefined') {
+    const { hostname, protocol } = window.location
+
+    if (hostname === 'localhost' || hostname === '127.0.0.1') {
+      return `${protocol}//localhost:5000/api`
+    }
+
+    return '/api'
+  }
+
+  return 'http://localhost:5000/api'
+}
+
 const API = axios.create({
-  baseURL: API_URL || 'http://localhost:5000/api',
+  baseURL: resolveApiBaseUrl(),
   withCredentials: true
 })
 
@@ -48,6 +66,11 @@ API.interceptors.response.use(
 
         return API(originalRequest)
       } catch (refreshError) {
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('token')
+          sessionStorage.removeItem('token')
+        }
+        delete API.defaults.headers.common.Authorization
         return Promise.reject(refreshError)
       }
     }

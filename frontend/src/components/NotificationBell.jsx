@@ -23,7 +23,7 @@ export default function NotificationBell() {
         Alerts
         <span className="ml-2 inline-flex items-center gap-2">
           <span className={`h-2.5 w-2.5 rounded-full ${connected ? 'bg-emerald-500' : 'bg-slate-400'}`} aria-hidden="true" />
-          {unreadCount > 0 ? <span className="rounded-full bg-[#1a365d] px-2 py-0.5 text-xs text-white">{unreadCount}</span> : null}
+          {unreadCount > 0 ? <span className="rounded-full bg-[color:var(--brand-primary)] px-2 py-0.5 text-xs text-white">{unreadCount}</span> : null}
         </span>
       </button>
 
@@ -34,7 +34,7 @@ export default function NotificationBell() {
               <p className="label">Realtime</p>
               <h2 className="mt-1 text-lg font-semibold text-slate-900">Notifications</h2>
             </div>
-            <button type="button" className="text-sm font-semibold text-[#1a365d]" onClick={clearNotifications}>
+            <button type="button" className="text-sm font-semibold text-[color:var(--brand-primary)]" onClick={clearNotifications}>
               Clear
             </button>
           </div>
@@ -44,7 +44,7 @@ export default function NotificationBell() {
             ) : (
               notifications.map((item) => (
                 <article key={item.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#1a365d]">{item.type}</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--brand-primary)]">{item.type}</p>
                   <h3 className="mt-1 font-semibold text-slate-900">{item.title}</h3>
                   <p className="mt-1 text-sm text-slate-600">{item.message}</p>
                 </article>
